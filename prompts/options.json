@@ -1,0 +1,39 @@
+{
+  "_note": "Dropdown options. The visitor only ever sends an 'id'. The server looks the id up here and uses the fixed 'prompt' text. Free text from the visitor is never used in these fields.",
+  "purpose": {
+    "label": "What it's for",
+    "default": "exploring",
+    "options": [
+      { "id": "exploring", "label": "Not sure / just exploring", "prompt": "The user is just exploring and has no specific use in mind." },
+      { "id": "content", "label": "Content (article, video, post, talk)", "prompt": "The angles will be used to create a piece of content such as an article, video, post or talk." },
+      { "id": "strategy", "label": "Strategy or a decision", "prompt": "The angles will be used to think through a strategy or a decision." },
+      { "id": "product", "label": "Product, brand or naming", "prompt": "The angles will be used for a product, a brand or naming." },
+      { "id": "learning", "label": "Learning or understanding a subject", "prompt": "The angles will be used to learn or better understand the subject." },
+      { "id": "creative", "label": "Creative work (story, art, design)", "prompt": "The angles will be used as inspiration for creative work such as a story, art or design." },
+      { "id": "other", "label": "Something else", "prompt": "The user has another purpose not listed." }
+    ]
+  },
+  "audience": {
+    "label": "Audience",
+    "default": "none",
+    "options": [
+      { "id": "none", "label": "No one in particular / myself", "prompt": "There is no specific audience; the angles are for the user themselves." },
+      { "id": "public", "label": "General public", "prompt": "The audience is the general public." },
+      { "id": "professionals", "label": "Professionals in my field", "prompt": "The audience is professionals who already know the field." },
+      { "id": "clients", "label": "Clients or customers", "prompt": "The audience is clients or customers." },
+      { "id": "beginners", "label": "Students or beginners", "prompt": "The audience is students or beginners who are new to the subject." },
+      { "id": "leaders", "label": "Leaders and decision-makers", "prompt": "The audience is leaders and decision-makers with limited time." },
+      { "id": "skeptics", "label": "Experts and skeptics", "prompt": "The audience is experts and skeptics who will challenge weak claims." }
+    ]
+  },
+  "voice": {
+    "label": "Voice",
+    "default": "punchy",
+    "options": [
+      { "id": "punchy", "label": "Punchy: short, bold, high energy", "prompt": "Write in a punchy voice: short sentences, bold claims, high energy." },
+      { "id": "dry", "label": "Dry: understated, deadpan", "prompt": "Write in a dry voice: understated, deadpan, no exclamation marks." },
+      { "id": "academic", "label": "Academic: formal, precise, analytical", "prompt": "Write in an academic voice: formal, precise and analytical, without jargon for its own sake." },
+      { "id": "warm", "label": "Warm: conversational and friendly", "prompt": "Write in a warm voice: conversational, friendly and approachable." }
+    ]
+  }
+}
