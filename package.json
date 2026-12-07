@@ -1,0 +1,15 @@
+{
+  "name": "angles-creative-ideas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Angles: a free web tool that returns 18 distinct creative angles on any topic, one per lens.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

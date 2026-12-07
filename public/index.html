@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Angles</title>
+</head>
+<body>
+  <h1>Angles</h1>
+  <p>Step 4a: the skeleton is alive. The real page comes next.</p>
+  <button id="ping">Test the backend</button>
+  <pre id="out"></pre>
+  <script>
+    document.getElementById('ping').addEventListener('click', async () => {
+      const out = document.getElementById('out');
+      try {
+        const res = await fetch('/api/ping');
+        out.textContent = JSON.stringify(await res.json(), null, 2);
+      } catch (err) {
+        out.textContent = 'Failed: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

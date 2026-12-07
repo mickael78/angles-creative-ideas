@@ -1,0 +1,18 @@
+{
+  "name": "angles",
+  "main": "src/worker.js",
+  // Must not be later than the runtime's build date; keep a few days in the past.
+  "compatibility_date": "2026-12-01",
+  // Wrangler collects anonymous usage data by default; keep it off for this project.
+  "send_metrics": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Only /api/* runs the Worker first; everything else is served as static files.
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter"] }]
+}

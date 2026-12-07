@@ -2,7 +2,7 @@
 
 A public web tool that returns distinct, non-obvious creative angles on a topic, using a free AI model. Built as a portfolio piece.
 
-Status: design agreed (step 1). Prompt tested on real free models and polished (step 2). Next: GitHub setup (step 3).
+Status: design agreed (step 1). Prompt tested on real free models and polished (step 2). GitHub repo created, pushed and protected (step 3). Host chosen: Cloudflare. Next: build (step 4).
 
 ## Identity
 
@@ -103,7 +103,14 @@ Clean, minimal, mobile-friendly. Styles live in a separate CSS file the owner ca
 
 ## Hosting
 
-Not chosen yet. Must be free and card-free, and publish from GitHub automatically. The backend piece (hidden key, limits) needs a free serverless option. Decided at the publishing step after verifying current free-tier terms.
+**Decided: Cloudflare Workers** (static page and backend in one Worker), published from the GitHub repo.
+
+- Free plan, claimed card-free (confirm at sign-up). Limits: 10 ms CPU per request (time spent waiting on the AI does not count), 100,000 requests/day.
+- Counters (per-visitor and global daily tries) use a **SQLite-backed Durable Object**: free plan allows 100,000 requests/day and 100,000 rows written/day; we need about 2 rows per try. Chosen over Workers KV, which allows only 1,000 writes/day and can miscount concurrent requests.
+- API keys are stored as Worker secrets in Cloudflare, never in the repo.
+- Free `*.workers.dev` URL first. A custom subdomain on the owner's domain can come later (usually needs the domain's DNS on Cloudflare; check at that point).
+- Rejected for now: the owner's Hetzner VPS. It runs the owner's n8n automations, which hold credentials for many services; a public tool accepting untrusted input must not share that machine. The VPS is reserved for a later tool, after a read-only security inspection and with strict isolation (separate user, container, no access to n8n data).
+- Rejected: Netlify (free-tier function timeout unverified, site pauses when credits run out) and Vercel Hobby (needs an extra storage service for counters).
 
 ## Working agreement
 
