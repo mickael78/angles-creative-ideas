@@ -94,6 +94,7 @@ src/       the Worker: request handling, limits, AI calls, answer validation
 prompts/   angle types, dropdown options, system and user prompt
 test/      66 tests (validation, prompts, answer checks, fallback chain, visitor hashing)
 scripts/   model listing and prompt testing helpers
+docs/      OPERATIONS.md: limits, reading the logs, rotating keys, the build token
 SPEC.md    the full specification, decisions and test findings
 ```
 
