@@ -3,15 +3,18 @@ import lensData from '../prompts/lenses.json';
 import options from '../prompts/options.json';
 import systemTemplate from '../prompts/system-prompt.md';
 import userTemplate from '../prompts/user-prompt.md';
-import { getChain, getDailyTries } from './config.js';
+import { getChain, getDailyTries, getGlobalDailyRequests, OWNER_MAX_FAILURES } from './config.js';
 import { countRequests, generateAngles } from './generate.js';
 import { checkTopic, parseRequest } from './validate.js';
+import { hashVisitor, isOwner, ownerEnabled } from './visitor.js';
 
 export { Limiter } from './limiter.js';
 
 const MAX_BODY_BYTES = 2048;
-const PREVIEW_KEY = 'preview'; // Step 4d replaces this with a hashed visitor id.
 const TEMPLATES = { system: systemTemplate, user: userTemplate };
+
+const CAPACITY_MESSAGE =
+  'Angles has reached its daily capacity (the free AI services it uses have limits). Please come back tomorrow. Your tries were not used.';
 
 // The dropdown ids and labels the page needs. The prompt text behind each id never leaves the server.
 const publicOptions = Object.fromEntries(
@@ -37,8 +40,25 @@ const json = (data, status = 200, extra = {}) => Response.json(data, { status, h
 const error = (message, status) => json({ status: 'error', message }, status);
 const methodNotAllowed = (allowed) => json({ status: 'error', message: 'Method not allowed.' }, 405, { Allow: allowed });
 
+// A problem in how the site is set up (not the visitor's fault). The visitor sees a generic message.
+class ConfigError extends Error {}
+
 const today = () => new Date().toISOString().slice(0, 10); // UTC day, e.g. 2026-12-08
 const limiterFor = (env) => env.LIMITER.get(env.LIMITER.idFromName('limits'));
+
+// Works out who is visiting: a hashed key for today, and whether they proved they are the owner.
+async function identify(request, env, limiter, day) {
+  if (!env.IP_HASH_SECRET) throw new ConfigError('IP_HASH_SECRET is not set');
+  const key = await hashVisitor(request.headers.get('CF-Connecting-IP'), day, env.IP_HASH_SECRET);
+
+  let owner = false;
+  const token = request.headers.get('X-Owner-Token');
+  if (token && ownerEnabled(env.OWNER_TOKEN) && !(await limiter.ownerBlocked(day, key, OWNER_MAX_FAILURES))) {
+    if (await isOwner(token, env.OWNER_TOKEN)) owner = true;
+    else await limiter.recordOwnerFailure(day, key); // a wrong token is silently treated as a normal visit
+  }
+  return { key, owner };
+}
 
 async function handleAngles(request, env) {
   if (request.method !== 'POST') return methodNotAllowed('POST');
@@ -58,15 +78,29 @@ async function handleAngles(request, env) {
   const parsed = parseRequest(body, options);
   if (!parsed.ok) return error(parsed.message, 400);
 
+  const day = today();
   const max = getDailyTries(env);
+  const globalMax = getGlobalDailyRequests(env);
   const limiter = limiterFor(env);
+  const { key, owner } = await identify(request, env, limiter, day);
+  // The owner has no per-visitor limit, so no number is shown for them.
+  const counters = (remaining) => (owner ? { owner: true } : { remaining, limit: max });
+
   const junk = checkTopic(parsed.value.topic);
   if (!junk.ok) {
     // Obvious junk is rejected for free: no try is used and no AI is called.
-    return json({ status: 'too_vague', message: junk.message, remaining: await limiter.remaining(today(), PREVIEW_KEY, max), limit: max });
+    return json({ status: 'too_vague', message: junk.message, ...counters(await limiter.remaining(day, key, max)) });
   }
 
-  const used = await limiter.use(today(), PREVIEW_KEY, max);
+  // One try is used before the AI is called. The owner skips the per-visitor limit but never the site-wide cap.
+  let used = { allowed: true, remaining: null };
+  if (owner) {
+    if (!(await limiter.globalOpen(day, globalMax))) used = { allowed: false, reason: 'global' };
+  } else {
+    used = await limiter.use(day, key, max, globalMax);
+  }
+
+  if (!used.allowed && used.reason === 'global') return json({ status: 'busy', message: CAPACITY_MESSAGE, ...counters(used.remaining) }, 503);
   if (!used.allowed) {
     return json(
       {
@@ -78,6 +112,8 @@ async function handleAngles(request, env) {
       429
     );
   }
+
+  const refund = async () => (owner ? { remaining: null } : limiter.refund(day, key, max));
 
   let result;
   try {
@@ -91,31 +127,44 @@ async function handleAngles(request, env) {
       fetchImpl: fetch,
     });
   } catch (err) {
-    await limiter.refund(today(), PREVIEW_KEY, max);
+    await refund();
     throw err;
   }
 
-  // What happened, never what was asked: no topic, prompt or key is logged.
-  console.log(JSON.stringify({ event: 'generate', status: result.status, requests: countRequests(result.attempts), attempts: result.attempts }));
+  // Every request that reached an AI provider counts towards the site-wide cap, failed ones too.
+  const requests = countRequests(result.attempts);
+  await limiter.addRequests(day, requests);
+
+  // What happened, never what was asked: no topic, prompt, key or address is logged.
+  console.log(JSON.stringify({ event: 'generate', status: result.status, owner, requests, attempts: result.attempts }));
 
   if (result.status === 'ok') {
-    return json({ status: 'ok', angles: result.angles, model: result.model, remaining: used.remaining, limit: max });
+    return json({ status: 'ok', angles: result.angles, model: result.model, ...counters(used.remaining) });
   }
 
   // The visitor gets the try back when there is no answer to show.
-  const refunded = await limiter.refund(today(), PREVIEW_KEY, max);
+  const refunded = await refund();
   if (result.status === 'too_vague') {
-    return json({ status: 'too_vague', message: result.message, remaining: refunded.remaining, limit: max });
+    return json({ status: 'too_vague', message: result.message, ...counters(refunded.remaining) });
   }
   return json(
     {
       status: 'error',
       message: 'The AI services are busy right now. Your try was not used. Please try again in a minute.',
-      remaining: refunded.remaining,
-      limit: max,
+      ...counters(refunded.remaining),
     },
     503
   );
+}
+
+async function handleStatus(request, env) {
+  if (request.method !== 'GET') return methodNotAllowed('GET');
+  const day = today();
+  const max = getDailyTries(env);
+  const limiter = limiterFor(env);
+  const { key, owner } = await identify(request, env, limiter, day);
+  const atCapacity = !(await limiter.globalOpen(day, getGlobalDailyRequests(env)));
+  return json({ ...(owner ? { owner: true } : { remaining: await limiter.remaining(day, key, max), limit: max }), atCapacity });
 }
 
 export default {
@@ -123,19 +172,12 @@ export default {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === '/api/options') return request.method === 'GET' ? json(publicOptions) : methodNotAllowed('GET');
-
-      if (pathname === '/api/status') {
-        if (request.method !== 'GET') return methodNotAllowed('GET');
-        const max = getDailyTries(env);
-        return json({ remaining: await limiterFor(env).remaining(today(), PREVIEW_KEY, max), limit: max });
-      }
-
+      if (pathname === '/api/status') return await handleStatus(request, env);
       if (pathname === '/api/angles') return await handleAngles(request, env);
-
       return error('Not found.', 404);
     } catch (err) {
-      console.error('Unhandled error:', err?.message ?? err);
-      return error('Something went wrong. Please try again.', 500);
+      console.error(err instanceof ConfigError ? `Configuration problem: ${err.message}` : `Unhandled error: ${err?.message ?? err}`);
+      return error(err instanceof ConfigError ? 'The tool is not set up correctly right now. Please try again later.' : 'Something went wrong. Please try again.', 500);
     }
   },
 };

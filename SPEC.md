@@ -2,7 +2,7 @@
 
 A public web tool that returns distinct, non-obvious creative angles on a topic, using a free AI model. Built as a portfolio piece.
 
-Status: design agreed (step 1). Prompt tested on real free models and polished (step 2). GitHub repo created, pushed and protected (step 3). Host chosen: Cloudflare. Next: build (step 4).
+Status: design agreed (step 1). Prompt tested on real free models and polished (step 2). GitHub repo created, pushed and protected (step 3). Host chosen: Cloudflare. Built so far: page, real AI with fallback chain, visitor limits, global cap, owner mode (steps 4a to 4d). Next: final hardening (4e), publish on Cloudflare (5), README and examples (6).
 
 ## Identity
 
@@ -91,6 +91,17 @@ Deliberate adaptations for a model with no life experience and no web access:
 Settings (all optional, with safe defaults): `PROVIDER_CHAIN` ("provider:model,provider:model") and `DAILY_TRIES` (1 to 1000, default 5). Prompt templates are bundled into the Worker as text (`rules` in `wrangler.jsonc`).
 
 Live tests in step 4c: real topics 8/8 and 1 more run through the chain; vague topics were refunded; the injection attempt did not leak; a broken first model fell through to the next; Groq answered as last resort; an all-fail case returned the friendly 503 and refunded the try. One Gemini call hung once for over 30 s, which is why the timeouts exist.
+
+## Visitor identity, caps and owner mode (built in step 4d)
+
+- **Visitor key:** HMAC-SHA256 of (UTC day + IP address) with the secret `IP_HASH_SECRET`, truncated to 128 bits. The IP comes from Cloudflare's `CF-Connecting-IP` header, which clients cannot forge on the real site. IPv6 addresses are reduced to their first 64 bits. The key changes every day, so a visitor cannot be followed across days, and it cannot be reversed without the secret. Raw IP addresses are never stored or logged.
+- **Per-visitor limit:** 5 tries per day (`DAILY_TRIES`). Obvious junk, "too vague" answers and total provider failures do not use a try.
+- **Global cap:** `GLOBAL_DAILY_REQUESTS` (default 400) counts every request sent to an AI provider, failed ones included (they appear to use provider quota). At the cap: HTTP 503, status `busy`, friendly message, no try charged. The owner cannot skip this cap.
+- **Owner mode:** secret `OWNER_TOKEN` (at least 24 characters, otherwise the feature is off). The owner opens the site once with an address ending in `#owner=<token>`; the page stores it in that browser's localStorage and removes it from the address bar. The token is sent in the `X-Owner-Token` header and compared in constant time. A wrong token is silently treated as a normal visit (no hint). After 5 wrong tokens from one visitor in a day, that visitor's tokens are ignored for the rest of the day. The owner skips only the per-visitor limit.
+- **Housekeeping:** the tally book deletes rows of earlier days on the next request.
+- **Fail closed:** without `IP_HASH_SECRET` the tool answers HTTP 500 ("not set up correctly") instead of running unprotected.
+- **Secrets to create in Cloudflare when publishing:** `GEMINI_API_KEY`, `GROQ_API_KEY`, `IP_HASH_SECRET`, `OWNER_TOKEN` (generate new random values for the live site; do not reuse the local ones). Optional settings: `DAILY_TRIES`, `GLOBAL_DAILY_REQUESTS`, `PROVIDER_CHAIN`.
+- Live-tested: per-visitor limit and separate visitors, IPv6 grouping, global cap (even for the owner), owner bypass, wrong-token lockout, oversized token, missing IP header, missing secrets. Server logs scanned: no secrets, addresses or topics.
 
 ## Test findings (step 2)
 

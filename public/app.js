@@ -22,16 +22,44 @@ const FIELDS = [
   ['Hook', 'hook'],
   ['Risk', 'risk'],
 ];
+const CAPACITY_MESSAGE = 'Angles has reached its daily capacity (the free AI services it uses have limits). Please come back tomorrow.';
 
 let current = null; // { topic, angles } of the latest result
 
+// ---------- Owner mode ----------
+// Opening the site once with an address ending in #owner=<secret> saves the secret in this browser only.
+// The part after # is never sent to the server in the address, and it is removed from the address bar right away.
+const OWNER_STORAGE_KEY = 'angles-owner';
+
+function captureOwnerToken() {
+  const match = /^#owner=(.+)$/.exec(location.hash);
+  if (!match) return;
+  try {
+    localStorage.setItem(OWNER_STORAGE_KEY, decodeURIComponent(match[1]));
+  } catch {
+    /* storage can be blocked; owner mode then simply stays off */
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+function ownerHeaders() {
+  try {
+    const token = localStorage.getItem(OWNER_STORAGE_KEY);
+    return token ? { 'X-Owner-Token': token } : {};
+  } catch {
+    return {};
+  }
+}
+
+captureOwnerToken();
 init();
 
 async function init() {
   try {
     const [options, status] = await Promise.all([getJson('/api/options'), getJson('/api/status')]);
     for (const group of GROUPS) fillSelect($(group), options[group]);
-    showTries(status.remaining, status.limit);
+    showTries(status);
+    if (status.atCapacity) showMessage('warn', CAPACITY_MESSAGE);
   } catch {
     els.submit.disabled = true;
     showMessage('error', "The page couldn't load its options. Please refresh and try again.");
@@ -39,7 +67,7 @@ async function init() {
 }
 
 async function getJson(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: ownerHeaders() });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -72,7 +100,7 @@ els.form.addEventListener('submit', async (event) => {
   try {
     const res = await fetch('/api/angles', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify({
         topic,
         purpose: $('purpose').value,
@@ -89,7 +117,7 @@ els.form.addEventListener('submit', async (event) => {
 });
 
 function handleResponse(data, topic) {
-  if (typeof data.remaining === 'number') showTries(data.remaining, data.limit);
+  showTries(data);
 
   switch (data.status) {
     case 'ok':
@@ -99,6 +127,7 @@ function handleResponse(data, topic) {
       showMessage('info', data.message || 'Please try a more specific topic.');
       break;
     case 'limit':
+    case 'busy':
       showMessage('warn', data.message);
       break;
     default:
@@ -123,8 +152,10 @@ function hideMessage() {
   els.message.hidden = true;
 }
 
-function showTries(remaining, limit) {
-  els.tries.textContent = `${remaining} of ${limit} tries left today`;
+// Accepts any server answer: shows the owner badge, or the number of tries left when the server sent one.
+function showTries(data) {
+  if (data.owner) els.tries.textContent = 'Owner mode: no per-visitor limit';
+  else if (typeof data.remaining === 'number') els.tries.textContent = `${data.remaining} of ${data.limit} tries left today`;
 }
 
 // ---------- Results ----------

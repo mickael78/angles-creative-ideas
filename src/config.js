@@ -15,6 +15,10 @@ export const MIN_ATTEMPT_MS = 5_000; // not worth starting another provider with
 
 export const KNOWN_PROVIDERS = ['gemini', 'groq'];
 export const DEFAULT_DAILY_TRIES = 5;
+// Requests to AI providers per day for the whole site (failed ones included). Gemini's free limit is 500 per model per day.
+export const DEFAULT_GLOBAL_DAILY_REQUESTS = 400;
+// After this many wrong owner tokens from one visitor in a day, owner tokens from them are ignored.
+export const OWNER_MAX_FAILURES = 5;
 
 // "provider:model,provider:model" -> [{ provider, model }], or null if anything in it is invalid.
 export function parseChain(text) {
@@ -39,4 +43,10 @@ export function getChain(env) {
 export function getDailyTries(env) {
   const n = Number(env.DAILY_TRIES);
   return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : DEFAULT_DAILY_TRIES;
+}
+
+// Whole number from 1 to 100000, otherwise the default.
+export function getGlobalDailyRequests(env) {
+  const n = Number(env.GLOBAL_DAILY_REQUESTS);
+  return Number.isInteger(n) && n >= 1 && n <= 100_000 ? n : DEFAULT_GLOBAL_DAILY_REQUESTS;
 }

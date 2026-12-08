@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_CHAIN, getChain, getDailyTries, parseChain } from '../src/config.js';
+import { DEFAULT_CHAIN, getChain, getDailyTries, getGlobalDailyRequests, parseChain } from '../src/config.js';
 
 test('parseChain reads "provider:model" lists, including models that contain slashes', () => {
   assert.deepEqual(parseChain('gemini:gemini-3.1-flash-lite, groq:openai/gpt-oss-120b'), [
@@ -25,4 +25,10 @@ test('getDailyTries accepts whole numbers from 1 to 1000, otherwise 5', () => {
   assert.equal(getDailyTries({}), 5);
   assert.equal(getDailyTries({ DAILY_TRIES: '50' }), 50);
   for (const bad of ['0', '-1', '1001', '2.5', 'abc', '']) assert.equal(getDailyTries({ DAILY_TRIES: bad }), 5);
+});
+
+test('getGlobalDailyRequests accepts whole numbers from 1 to 100000, otherwise 400', () => {
+  assert.equal(getGlobalDailyRequests({}), 400);
+  assert.equal(getGlobalDailyRequests({ GLOBAL_DAILY_REQUESTS: '250' }), 250);
+  for (const bad of ['0', '-5', '100001', '1.5', 'many', '']) assert.equal(getGlobalDailyRequests({ GLOBAL_DAILY_REQUESTS: bad }), 400);
 });
