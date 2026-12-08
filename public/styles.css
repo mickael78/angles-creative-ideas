@@ -1,0 +1,215 @@
+/* =========================================================
+   Angles: styles
+   Change the look of the whole page by editing the values in the
+   ":root" block below (light mode) and the "dark mode" block after it.
+   ========================================================= */
+
+:root {
+  /* Colors (light mode) */
+  --bg: #e6e6e6;
+  --surface: #ffffff;
+  --text: #1c1d22;
+  --muted: #5c606b;
+  --border: #dcdde3;
+  --accent: #3b5bdb;          /* buttons, links, focus rings */
+  --accent-text: #ffffff;     /* text on top of the accent color */
+  --accent-soft: #e8ecfd;     /* lens badges */
+  --button-bg: #133a7c;       /* all buttons */
+  --button-text: #ffffff;     /* text on buttons */
+  --info-bg: #eef2ff;
+  --warn-bg: #fff4e0;
+  --error-bg: #fdecec;
+
+  /* Typography */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size: 1.0625rem;     /* base text size (17px) */
+  --line-height: 1.55;
+
+  /* Shape and spacing */
+  --radius: 12px;
+  --gap: 1rem;
+  --page-width: 90%;          /* content width on screens wider than a phone */
+}
+
+/* Dark mode: used automatically when the visitor's device is set to dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131418;
+    --surface: #1b1d23;
+    --text: #ececf1;
+    --muted: #a0a4b0;
+    --border: #2f323b;
+    --accent: #7b93ff;
+    --accent-text: #0e1020;
+    --accent-soft: #272c4a;
+    --button-bg: #3d63c9;
+    --button-text: #ffffff;
+    --info-bg: #1f2540;
+    --warn-bg: #3a2f17;
+    --error-bg: #3d1f21;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+}
+
+[hidden] { display: none !important; }
+
+.wrap {
+  margin: 0 auto;
+  padding: 0 1rem;   /* phones: full width with a small side margin */
+}
+
+a { color: var(--accent); }
+
+/* ---------- Header ---------- */
+
+.site-header { padding: 2rem 0 1rem; }
+.site-header h1 { margin: 0; font-size: 2.25rem; letter-spacing: -0.02em; }
+.tagline { margin: 0.25rem 0 0; color: var(--muted); }
+
+/* ---------- Form ---------- */
+
+form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: var(--gap); }
+.row { display: grid; gap: var(--gap); grid-template-columns: 1fr; }
+.row .field { margin-bottom: 0; }
+.row { margin-bottom: var(--gap); }
+
+label { font-weight: 600; font-size: 0.9375rem; }
+
+input[type="text"], select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+input[type="text"]::placeholder { color: var(--muted); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap); }
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--button-text);
+  background: var(--button-bg);
+  border: 1px solid var(--button-bg);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { filter: brightness(1.2); }
+button.small { min-height: 2.25rem; padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+button:disabled { opacity: 0.6; cursor: progress; }
+
+.tries { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+
+.notice { color: var(--muted); font-size: 0.9375rem; margin: 1rem 0; }
+
+/* ---------- Messages ---------- */
+
+.message {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin: 1rem 0;
+}
+.message.info  { background: var(--info-bg); }
+.message.warn  { background: var(--warn-bg); }
+.message.error { background: var(--error-bg); }
+
+/* ---------- Results ---------- */
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin: 1.5rem 0 0.75rem;
+}
+.results-bar h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.buttons { display: flex; gap: 0.5rem; }
+
+.preview-note {
+  background: var(--warn-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.cards { display: grid; gap: var(--gap); grid-template-columns: 1fr; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.card-num { color: var(--muted); font-weight: 600; }
+.card h3 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+
+.lens {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.card dl { margin: 0; display: grid; gap: 0.5rem; }
+.card dt { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.card dd { margin: 0.1rem 0 0; overflow-wrap: anywhere; }
+
+.card .copy-one { align-self: flex-start; margin-top: 0.25rem; }
+
+/* ---------- Footer ---------- */
+
+.site-footer { margin: 2.5rem 0 2rem; color: var(--muted); font-size: 0.9375rem; }
+.site-footer summary { cursor: pointer; font-weight: 600; }
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 40rem) {
+  .wrap { width: var(--page-width); padding: 0; }
+  .row { grid-template-columns: repeat(3, 1fr); }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Very wide screens: three columns of cards keeps the lines of text a comfortable length */
+@media (min-width: 80rem) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}

@@ -3,23 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Angles</title>
+  <title>Angles: 18 creative angles on any topic</title>
+  <meta name="description" content="Type a topic and get 18 distinct creative angles, one for each lens. Free, no sign-up.">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <h1>Angles</h1>
-  <p>Step 4a: the skeleton is alive. The real page comes next.</p>
-  <button id="ping">Test the backend</button>
-  <pre id="out"></pre>
-  <script>
-    document.getElementById('ping').addEventListener('click', async () => {
-      const out = document.getElementById('out');
-      try {
-        const res = await fetch('/api/ping');
-        out.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (err) {
-        out.textContent = 'Failed: ' + err.message;
-      }
-    });
-  </script>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Angles</h1>
+      <p class="tagline">Type a topic. Get 18 genuinely different ways to look at it, one for each lens.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="angle-form" novalidate>
+      <div class="field">
+        <label for="topic">Topic</label>
+        <input id="topic" name="topic" type="text" maxlength="120" required autocomplete="off"
+               placeholder="e.g. remote work, learning to cook, electric scooters">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="purpose">What it's for</label>
+          <select id="purpose" name="purpose"></select>
+        </div>
+        <div class="field">
+          <label for="audience">Audience</label>
+          <select id="audience" name="audience"></select>
+        </div>
+        <div class="field">
+          <label for="voice">Voice</label>
+          <select id="voice" name="voice"></select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="submit">Get angles</button>
+        <p id="tries" class="tries" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <p class="notice">
+      Please don't enter private or confidential information. The angles are AI-generated ideas to think with,
+      not facts, so check anything you plan to rely on.
+    </p>
+
+    <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-bar">
+        <h2 id="results-title"></h2>
+        <div class="buttons">
+          <button type="button" id="copy-all" class="secondary">Copy all</button>
+          <button type="button" id="download" class="secondary">Download .md</button>
+        </div>
+      </div>
+      <p id="preview-note" class="preview-note" hidden>
+        Preview build: this is placeholder text so you can judge the layout. Real AI angles are not connected yet.
+      </p>
+      <div id="cards" class="cards"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <details>
+        <summary>Privacy</summary>
+        <p>
+          Your topic is sent to an AI provider (Google Gemini, or Groq as a backup) to generate the angles. Free AI
+          services may use submitted text to improve their products, so never enter anything private. This site does
+          not store your topic. To enforce the daily limit it keeps a scrambled (hashed) version of your IP address
+          for up to one day.
+        </p>
+      </details>
+      <p>
+        An open-source portfolio project.
+        <a href="https://github.com/mickael78/angles-creative-ideas" rel="noopener noreferrer">Source code on GitHub</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
