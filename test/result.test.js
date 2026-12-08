@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJson, parseModelReply } from '../src/result.js';
+import { extractJson, fixProofLabels, parseModelReply } from '../src/result.js';
 import { lenses, validAnswer } from './helpers.js';
 
 const parse = (value) => parseModelReply(typeof value === 'string' ? value : JSON.stringify(value), lenses);
@@ -96,4 +96,41 @@ test('curly quotes cannot hide the instruction markers in angles either', () => 
   const answer = validAnswer();
   answer.angles[4].proof = 'I am the engine behind \u201cAngles\u201d, a tool that';
   assert.equal(parse(answer).reason, 'prompt_leak');
+});
+
+// ---- Romanian proof labels (fixed in code because the model translates them only most of the time) ----
+const withProof = (proof, headline = 'Cobori din tren și ești deja la hotel', n = 18, idea = 'O idee simplă și clară') =>
+  Array.from({ length: n }, () => ({ name: 'N', lens: 'X', audience: 'A', idea, headline, format: 'F', proof }));
+
+test('Romanian cards with English proof labels get Romanian labels', () => {
+  const fixed = fixProofLabels(withProof('Doubt: E zgomotos? Show: Un video. Confirm: Izolația fonică.'));
+  assert.equal(fixed[0].proof, 'Îndoială: E zgomotos? Arată: Un video. Verifică: Izolația fonică.');
+  assert.equal(fixed.length, 18);
+});
+
+test('English cards, already-Romanian labels, and cards without Romanian letters are left alone', () => {
+  const english = withProof('Doubt: Is it noisy? Show: A video. Confirm: The glazing.', 'Step off the train and into your room', 18, 'A simple and clear idea');
+  assert.equal(fixProofLabels(english)[0].proof, 'Doubt: Is it noisy? Show: A video. Confirm: The glazing.');
+  const already = withProof('Îndoială: E zgomotos? Arată: Un video. Verifică: Izolația.');
+  assert.equal(fixProofLabels(already)[0].proof, 'Îndoială: E zgomotos? Arată: Un video. Verifică: Izolația.');
+  // French accents (â, î) are not enough to count as Romanian
+  const french = withProof('Doubt: Est-ce bruyant? Show: Une vidéo.', 'Dès que vous descendez du train, vous êtes à l\u2019hôtel', 18, 'Une idée simple et claire');
+  assert.equal(fixProofLabels(french)[0].proof, 'Doubt: Est-ce bruyant? Show: Une vidéo.');
+});
+
+test('a mostly-English answer with a few Romanian-looking cards is not changed', () => {
+  const mixed = [...withProof('Doubt: a. Show: b.', 'Romanian ș ț', 4, 'idee ș'), ...withProof('Doubt: a. Show: b.', 'Plain English headline', 14, 'Plain idea')];
+  assert.equal(fixProofLabels(mixed)[0].proof, 'Doubt: a. Show: b.');
+});
+
+test('parseModelReply applies the label fix to a Romanian answer', () => {
+  const answer = validAnswer();
+  answer.angles.forEach((a) => {
+    a.headline = 'Cobori din tren și ești deja la hotel';
+    a.idea = 'O idee simplă și clară';
+    a.proof = 'Doubt: x. Show: y. Confirm: z.';
+  });
+  const r = parseModelReply(JSON.stringify(answer), lenses);
+  assert.equal(r.kind, 'ok');
+  assert.equal(r.angles[3].proof, 'Îndoială: x. Arată: y. Verifică: z.');
 });

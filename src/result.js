@@ -37,6 +37,23 @@ function cleanText(value, max) {
 // Models sometimes swap "-" for look-alike hyphen characters.
 const normalize = (s) => String(s ?? '').replace(/[‐-―−]/g, '-').trim().toLowerCase();
 
+// The model usually translates the three proof labels for Romanian text, but not always (it is all-or-nothing per answer).
+// Romanian is the language the owner needs for real clients, so the labels are fixed here, deterministically, instead of
+// relying on the prompt alone. Romanian is recognised by letters that exist only in Romanian (ă, ș, ț) in at least half
+// of the cards. English text and answers that already have Romanian labels are left untouched.
+const ROMANIAN_ONLY_LETTERS = /[ăĂșȘțȚşŞţŢ]/;
+const ROMANIAN_LABELS = [
+  [/\bDoubt:/g, 'Îndoială:'],
+  [/\bShow:/g, 'Arată:'],
+  [/\bConfirm:/g, 'Verifică:'],
+];
+
+export function fixProofLabels(angles) {
+  const romanian = angles.filter((a) => ROMANIAN_ONLY_LETTERS.test(`${a.headline} ${a.idea}`)).length;
+  if (romanian < Math.ceil(angles.length / 2)) return angles;
+  return angles.map((a) => ({ ...a, proof: ROMANIAN_LABELS.reduce((text, [from, to]) => text.replace(from, to), a.proof) }));
+}
+
 // Finds the JSON object in the reply, tolerating <think> blocks and code fences.
 export function extractJson(text) {
   const cleaned = String(text).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```(?:json)?/g, '');
@@ -86,5 +103,5 @@ export function parseModelReply(text, lenses) {
   const everything = angles.map((a) => FIELDS.map((f) => a[f]).join(' ')).join(' ').toLowerCase();
   if (leaksInstructions(everything)) return { kind: 'invalid', reason: 'prompt_leak' };
 
-  return { kind: 'ok', angles };
+  return { kind: 'ok', angles: fixProofLabels(angles) };
 }
