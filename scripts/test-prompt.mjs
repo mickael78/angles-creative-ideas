@@ -120,7 +120,7 @@ function parseReply(text) {
   return JSON.parse(t.slice(a, b + 1));
 }
 
-const BANNED = ['unforgettable', 'unique experience', 'world-class', 'state of the art', 'elevate', 'unlock', 'game-changer', 'it depends', 'here are some ideas'];
+const BANNED = ['addresses the', 'unforgettable', 'unique experience', 'world-class', 'state of the art', 'elevate', 'unlock', 'game-changer', 'it depends', 'here are some ideas'];
 const FIELDS = ['name', 'lens', 'audience', 'idea', 'headline', 'format', 'proof'];
 
 function check(result) {
@@ -151,6 +151,9 @@ function check(result) {
   if (withDigits.length) notes.push(`angles containing digits (check for invented statistics): ${withDigits.join(', ')}`);
   const words = angles.reduce((n, a) => n + FIELDS.map((f) => a[f] ?? '').join(' ').split(/\s+/).length, 0);
   notes.push(`approx. words in angles: ${words}`);
+  // Three "Label:" parts in any language (Doubt/Show/Confirm, or their translations); "Confirm" may be left out.
+  const shaped = angles.filter((a) => (String(a.proof ?? '').match(/\p{L}[\p{L}]{1,20}:/gu) ?? []).length >= 2).length;
+  notes.push(`proof lines with the Label: ... Label: ... shape: ${shaped} of ${angles.length}`);
   // Word limits from the prompt (20% tolerance); reported as a note, not a failure.
   const LIMITS = { audience: 30, idea: 25, headline: 12, format: 25, proof: 40 };
   let over = 0;

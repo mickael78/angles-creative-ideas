@@ -8,9 +8,10 @@ export const DEFAULT_CHAIN = [
   { provider: 'groq', model: 'openai/gpt-oss-120b' },
 ];
 
-// Normal answers take 5 to 18 seconds. A visitor should never wait more than about a minute and a half.
-export const PER_PROVIDER_TIMEOUT_MS = 30_000;
-export const TOTAL_BUDGET_MS = 75_000;
+// Normal answers take 8 to 20 seconds, but Google's free tier has slow spells of 50 to 90 seconds, and Romanian
+// answers are longer. The total stays under Cloudflare's own limit of about 100 seconds for a waiting browser request.
+export const PER_PROVIDER_TIMEOUT_MS = 45_000;
+export const TOTAL_BUDGET_MS = 90_000;
 export const MIN_ATTEMPT_MS = 5_000; // not worth starting another provider with less time than this left
 
 export const KNOWN_PROVIDERS = ['gemini', 'groq'];

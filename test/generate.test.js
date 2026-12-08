@@ -94,7 +94,7 @@ test('requests carry the key in a header, never in the URL or body, and the topi
 
 test('every request gets a timeout signal, and a slow chain stops when the total budget is spent', async () => {
   const f = fakeFetch([{ status: 503 }, { status: 503 }, { status: 503 }]);
-  // A clock that jumps 40 seconds on every reading: after the first attempt the 75 s budget is nearly gone.
+  // A clock that jumps 40 seconds on every reading: after the first attempt the 90 s budget is gone.
   let t = 0;
   const now = () => (t += 40_000);
   const r = await generateAngles({ input, lenses, options, templates, env: ENV, chain: CHAIN, fetchImpl: f, now });

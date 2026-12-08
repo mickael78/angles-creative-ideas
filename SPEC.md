@@ -23,7 +23,7 @@ Direction change (2026-12-08): the first version produced essay-style commentary
 | Tool name | Angles |
 | Repository | `angles-creative-ideas` on `github.com/mickael78` (public, MIT license) |
 | Commit email | GitHub private "noreply" address |
-| Language | English only (interface and output) |
+| Language | The page (labels, buttons, messages from the server) is English. **The AI's cards follow the language of the topic** (decided 2026-12-08, so the owner can use the tool in Romanian for real clients): a Romanian topic gets Romanian cards, including the proof labels and correct diacritics (ă, â, î, ș, ț). The angle-type badge on each card (for example "Benefit-led") stays English because the code matches those names exactly. No front-end change was requested. Known limits: the fixed "not a topic" message from the free junk check and the Markdown file's footer stay English; Romanian text uses more tokens than English, so answers are longer and slower, and the Groq backup has less headroom. |
 
 ## What the visitor sees
 
@@ -64,6 +64,12 @@ The first version used 18 essay-style lenses (Contrarian, Historical parallel, W
 - **No invented facts about the business.** Found in testing: the model invented history ("100 years", "three generations"), features ("soundproofed rooms"), speeds ("in 60 seconds") and customer behavior. The rule now requires square-bracket placeholders for facts only the owner knows ("Baking since [year]") and a "confirm first" note in the proof line.
 - **Personal circumstances are facts too.** A test with "a pair of nice leather shoes for sale on Craigslist in Louisiana" showed the model inventing "I'm moving at the end of the week" and price claims ("half the cost"). The rule now also covers reasons for selling, deadlines, discounts and prices; they become placeholders such as `[reason for selling]` and `[price]`.
 - **Local flavor.** If the topic names a place, at least four angles must use a concrete, well-known local detail (weather, festival, food, custom), accurately and never invented. Result for Louisiana: humidity, "bayou heat", Sunday church and brunch, weddings.
+- **Owner decisions after reading real outputs (2026-12-08):**
+  - Business facts the AI states as true (a guarantee, "we test daily", a history) are **not** treated as a defect to be policed. Some owners have proof; the rest adjust to their own reality. The owner is responsible for what they publish. The placeholder rule and the "AI-generated, check every claim" note stay as the only safeguards. No "check these facts" badge.
+  - The name (3-4 words), the headline (3-9 words) and the idea (a longer line) are **three lengths of usable copy on purpose**. The idea field may read as a short brief or as a promise; both are usable. Do not "fix" it to customer-promise-only.
+  - Format ideas follow the "Where will it appear?" choice; assuming a shop front when the owner picked "sign, flyer or in-store display" is correct behavior.
+  - Fixed after review: the proof line has a fixed shape ("Doubt: ... Show: ... Confirm: ...") with no filler such as "Addresses the...", and the place name appears in at most three headlines with the vocabulary and spelling of that place (British English for UK places).
+- **Register.** In languages with a formal and an informal "you" (Romanian dumneavoastră / tu, French, German, Spanish) the form follows the Brand voice dropdown: formal for Professional and Dry, informal for Punchy, Warm and Playful, one form per card. Chosen by the owner after the model was seen mixing both in one Brașov hotel result.
 - **Known limit:** the model can state product claims confidently and wrongly (for example how leather handles humidity). Every card tells the owner what to confirm, and the page says to check every claim.
 - **Spark rule.** Prefer specific, visual, low-cost ideas the owner could start this week (a chalkboard, a guest book, a phone video) over generic benefits; if a headline could sit on any competitor's website, rewrite it; never lecture the owner.
 - Other rules: no preamble, never criticize the thing promoted, no false claims or attacks on named competitors, banned filler phrases, angles must differ in audience, promise or format.
@@ -100,7 +106,7 @@ The first version used 18 essay-style lenses (Contrarian, Historical parallel, W
 1. The Worker checks method, content type, body size (max 2 KB) and the shape of the JSON. Unknown dropdown ids are rejected.
 2. Obvious junk topics (keyboard mashing, no-vowel or 7+ consonant words) are rejected for free: no try used, no AI called.
 3. One try is used atomically in the Durable Object. No tries left: HTTP 429 with a friendly message.
-4. The provider chain runs: each model once, in order. Per-provider timeout 30 s; total budget 75 s (later models are skipped when less than 5 s is left). No same-model retries.
+4. The provider chain runs: each model once, in order. Per-provider timeout 45 s; total budget 90 s (later models are skipped when less than 5 s is left; Cloudflare itself cuts a waiting browser request at about 100 s, so the total must stay under that). The limits were raised from 30/75 on 2026-12-08 after Google's free tier showed slow spells of 50 to 90 seconds and Romanian answers proved longer; the owner chose "more time" over "skip the other Google model after a timeout". No same-model retries.
 5. The AI answer is validated before anyone sees it: valid JSON, exactly 18 angles, lens names in order (ignoring look-alike hyphens and capitals), all text fields present, long text trimmed, hidden characters removed, and rejected if it repeats our instructions. The lens name shown always comes from our own list.
 6. The visitor gets the try back when the AI says "too vague" or when every provider fails (HTTP 503 with a friendly message).
 7. Logs record only outcomes (provider, model, outcome, milliseconds), never topics, prompts or keys. Invalid answers log the field and angle number, not the text.

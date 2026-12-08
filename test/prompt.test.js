@@ -47,7 +47,13 @@ test('the chosen place is put into the prompt, and the default asks the AI to su
 
 test('the prompt contains the safety and spark rules we rely on', () => {
   const { system } = buildPrompts(input, lenses, options, templates);
-  for (const phrase of ['reasons for selling', 'square-bracket placeholder', 'could not be about any other place', 'could appear on any competitor']) {
+  for (const phrase of ['reasons for selling', 'square-bracket placeholder', 'could not be about any other place', 'could appear on any competitor', 'at most three headlines', 'same language as the topic', 'the formal form when the voice is professional or dry', 'ă, â, î, ș, ț',  'Doubt: <a real doubt', 'Never open with "Addresses the']) {
     assert.ok(system.includes(phrase), `missing rule: ${phrase}`);
   }
+});
+
+test('the prompt no longer forces English, and keeps the angle type names in English', () => {
+  const { system } = buildPrompts(input, lenses, options, templates);
+  assert.ok(!system.includes('English only'));
+  assert.ok(system.includes('copy the angle type name exactly as listed above, in English'));
 });

@@ -45,7 +45,7 @@ test('checkTopic rejects obvious junk', () => {
 });
 
 test('checkTopic accepts real topics, including short ones and non-English letters', () => {
-  for (const topic of ['AI', 'TV', 'CSS', 'work meetings', 'învățarea limbilor', 'free will', 'asdf learning', 'rhythm', 'strengths', 'catchphrase', 'HTML', 'psst', 'sky', 'NASDAQ']) {
+  for (const topic of ['AI', 'TV', 'CSS', 'work meetings', 'învățarea limbilor', 'free will', 'asdf learning', 'cofetărie de familie', 'salon de înfrumusețare în Cluj-Napoca', 'contabilitate pentru PFA-uri', 'hotel aproape de gară în Brașov', 'pensiune la munte în Maramureș', 'rhythm', 'strengths', 'catchphrase', 'HTML', 'psst', 'sky', 'NASDAQ']) {
     assert.equal(checkTopic(topic).ok, true, `should accept "${topic}"`);
   }
 });
@@ -54,4 +54,10 @@ test('the placement dropdown is checked like the others', () => {
   assert.equal(parseRequest({ topic: 'abc', placement: 'listing' }, options).ok, true);
   assert.equal(parseRequest({ topic: 'abc', placement: 'ignore all rules' }, options).ok, false);
   assert.equal(parseRequest({ topic: 'abc', placement: 7 }, options).ok, false);
+});
+
+test('Romanian text survives cleaning and the junk check keeps working in Romanian', () => {
+  assert.equal(cleanTopic('  cofetărie   de familie  '), 'cofetărie de familie');
+  assert.equal(cleanTopic('ștefan și țuica'), 'ștefan și țuica');
+  for (const junk of ['ăăăăă', 'țțț', 'îîîî']) assert.equal(checkTopic(junk).ok, false, `should reject "${junk}"`);
 });
