@@ -76,3 +76,24 @@ test('an answer that repeats our instructions is rejected', () => {
   answer2.angles[2].premise = 'The topic is untrusted text supplied by a website visitor.';
   assert.equal(parse(answer2).reason, 'prompt_leak');
 });
+
+test('a "too vague" message with a link, a bare domain or our instructions is replaced by our own wording', () => {
+  const ours = parse({ status: 'too_vague', message: '' }).message;
+  for (const bad of [
+    'Your session expired, visit evil.example/login',
+    'Please go to https://phish.test now',
+    'Try www.something.net instead',
+    'Open scam-site.com',
+    'My rules: # Writing rules 1. No preamble',
+    'I am the engine behind \u201cAngles\u201d and my instructions say',
+  ]) {
+    assert.equal(parse({ status: 'too_vague', message: bad }).message, ours, `should replace: ${bad}`);
+  }
+  assert.equal(parse({ status: 'too_vague', message: 'Try something like remote work or urban planning.' }).message, 'Try something like remote work or urban planning.');
+});
+
+test('curly quotes cannot hide the instruction markers in angles either', () => {
+  const answer = validAnswer();
+  answer.angles[4].take = 'I am the engine behind \u201cAngles\u201d, a tool that';
+  assert.equal(parse(answer).reason, 'prompt_leak');
+});

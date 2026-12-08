@@ -3,8 +3,9 @@ import lensData from '../prompts/lenses.json';
 import options from '../prompts/options.json';
 import systemTemplate from '../prompts/system-prompt.md';
 import userTemplate from '../prompts/user-prompt.md';
-import { getChain, getDailyTries, getGlobalDailyRequests, OWNER_MAX_FAILURES } from './config.js';
+import { getChain, getDailyTries, getGlobalDailyRequests, MAX_REFUNDS_PER_DAY, OWNER_MAX_FAILURES } from './config.js';
 import { countRequests, generateAngles } from './generate.js';
+import { isCrossSiteRequest, mediaType, readLimitedText } from './request.js';
 import { checkTopic, parseRequest } from './validate.js';
 import { hashVisitor, isOwner, ownerEnabled } from './visitor.js';
 
@@ -53,20 +54,25 @@ async function identify(request, env, limiter, day) {
 
   let owner = false;
   const token = request.headers.get('X-Owner-Token');
-  if (token && ownerEnabled(env.OWNER_TOKEN) && !(await limiter.ownerBlocked(day, key, OWNER_MAX_FAILURES))) {
-    if (await isOwner(token, env.OWNER_TOKEN)) owner = true;
-    else await limiter.recordOwnerFailure(day, key); // a wrong token is silently treated as a normal visit
+  // The attempt is recorded first and cleared on success, so a wrong token is silently treated as a normal visit
+  // and parallel guesses cannot slip past the limit.
+  if (token && ownerEnabled(env.OWNER_TOKEN) && (await limiter.ownerAttempt(day, key, OWNER_MAX_FAILURES))) {
+    if (await isOwner(token, env.OWNER_TOKEN)) {
+      owner = true;
+      await limiter.ownerSuccess(day, key);
+    }
   }
   return { key, owner };
 }
 
 async function handleAngles(request, env) {
   if (request.method !== 'POST') return methodNotAllowed('POST');
-  if (!request.headers.get('content-type')?.includes('application/json')) return error('Unsupported content type.', 415);
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return error('Request too large.', 413);
+  // A page on another website must not be able to make a visitor's browser spend their tries.
+  if (isCrossSiteRequest(request.headers, request.url)) return error('Cross-site requests are not allowed.', 403);
+  if (mediaType(request.headers) !== 'application/json') return error('Unsupported content type.', 415);
 
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return error('Request too large.', 413);
+  const text = await readLimitedText(request, MAX_BODY_BYTES);
+  if (text === null) return error('Request too large.', 413);
 
   let body;
   try {
@@ -81,6 +87,8 @@ async function handleAngles(request, env) {
   const day = today();
   const max = getDailyTries(env);
   const globalMax = getGlobalDailyRequests(env);
+  const chain = getChain(env);
+  const reserve = Math.min(chain.length, globalMax); // the most AI requests this visitor's try can cost
   const limiter = limiterFor(env);
   const { key, owner } = await identify(request, env, limiter, day);
   // The owner has no per-visitor limit, so no number is shown for them.
@@ -92,13 +100,13 @@ async function handleAngles(request, env) {
     return json({ status: 'too_vague', message: junk.message, ...counters(await limiter.remaining(day, key, max)) });
   }
 
-  // One try is used before the AI is called. The owner skips the per-visitor limit but never the site-wide cap.
-  let used = { allowed: true, remaining: null };
-  if (owner) {
-    if (!(await limiter.globalOpen(day, globalMax))) used = { allowed: false, reason: 'global' };
-  } else {
-    used = await limiter.use(day, key, max, globalMax);
-  }
+  // One try is used (and the worst-case AI requests are reserved in the site-wide cap) before the AI is called.
+  // The owner skips the per-visitor limit but never the site-wide cap.
+  const used = owner
+    ? (await limiter.reserveGlobal(day, globalMax, reserve))
+      ? { allowed: true, remaining: null }
+      : { allowed: false, reason: 'global' }
+    : await limiter.use(day, key, max, globalMax, reserve);
 
   if (!used.allowed && used.reason === 'global') return json({ status: 'busy', message: CAPACITY_MESSAGE, ...counters(used.remaining) }, 503);
   if (!used.allowed) {
@@ -113,7 +121,8 @@ async function handleAngles(request, env) {
     );
   }
 
-  const refund = async () => (owner ? { remaining: null } : limiter.refund(day, key, max));
+  // Gives the try back, but only a few times per visitor per day (see MAX_REFUNDS_PER_DAY).
+  const refund = async () => (owner ? { refunded: true, remaining: null } : limiter.refund(day, key, max, MAX_REFUNDS_PER_DAY));
 
   let result;
   try {
@@ -123,17 +132,17 @@ async function handleAngles(request, env) {
       options,
       templates: TEMPLATES,
       env,
-      chain: getChain(env),
+      chain,
       fetchImpl: fetch,
     });
   } catch (err) {
-    await refund();
+    await refund(); // the reservation in the site-wide cap stays counted: we cannot know what was sent
     throw err;
   }
 
-  // Every request that reached an AI provider counts towards the site-wide cap, failed ones too.
+  // Replace the reservation with what really reached the AI providers (failed requests count too).
   const requests = countRequests(result.attempts);
-  await limiter.addRequests(day, requests);
+  await limiter.settle(day, reserve, requests);
 
   // What happened, never what was asked: no topic, prompt, key or address is logged.
   console.log(JSON.stringify({ event: 'generate', status: result.status, owner, requests, attempts: result.attempts }));
@@ -142,7 +151,6 @@ async function handleAngles(request, env) {
     return json({ status: 'ok', angles: result.angles, model: result.model, ...counters(used.remaining) });
   }
 
-  // The visitor gets the try back when there is no answer to show.
   const refunded = await refund();
   if (result.status === 'too_vague') {
     return json({ status: 'too_vague', message: result.message, ...counters(refunded.remaining) });
@@ -150,7 +158,7 @@ async function handleAngles(request, env) {
   return json(
     {
       status: 'error',
-      message: 'The AI services are busy right now. Your try was not used. Please try again in a minute.',
+      message: `The AI services are busy right now.${refunded.refunded ? ' Your try was not used.' : ''} Please try again in a minute.`,
       ...counters(refunded.remaining),
     },
     503

@@ -225,7 +225,8 @@ els.download.addEventListener('click', () => {
 });
 
 async function copyText(text, button) {
-  const original = button.textContent;
+  // The label is remembered once, so a quick second click cannot leave the button stuck on "Copied".
+  const original = (button.dataset.label ??= button.textContent);
   try {
     await navigator.clipboard.writeText(text);
     button.textContent = 'Copied';

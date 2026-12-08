@@ -97,11 +97,28 @@ Live tests in step 4c: real topics 8/8 and 1 more run through the chain; vague t
 - **Visitor key:** HMAC-SHA256 of (UTC day + IP address) with the secret `IP_HASH_SECRET`, truncated to 128 bits. The IP comes from Cloudflare's `CF-Connecting-IP` header, which clients cannot forge on the real site. IPv6 addresses are reduced to their first 64 bits. The key changes every day, so a visitor cannot be followed across days, and it cannot be reversed without the secret. Raw IP addresses are never stored or logged.
 - **Per-visitor limit:** 5 tries per day (`DAILY_TRIES`). Obvious junk, "too vague" answers and total provider failures do not use a try.
 - **Global cap:** `GLOBAL_DAILY_REQUESTS` (default 400) counts every request sent to an AI provider, failed ones included (they appear to use provider quota). At the cap: HTTP 503, status `busy`, friendly message, no try charged. The owner cannot skip this cap.
-- **Owner mode:** secret `OWNER_TOKEN` (at least 24 characters, otherwise the feature is off). The owner opens the site once with an address ending in `#owner=<token>`; the page stores it in that browser's localStorage and removes it from the address bar. The token is sent in the `X-Owner-Token` header and compared in constant time. A wrong token is silently treated as a normal visit (no hint). After 5 wrong tokens from one visitor in a day, that visitor's tokens are ignored for the rest of the day. The owner skips only the per-visitor limit.
+- **Owner mode:** secret `OWNER_TOKEN` (at least 32 characters, otherwise the feature is off). The owner opens the site once with an address ending in `#owner=<token>`; the page stores it in that browser's localStorage and removes it from the address bar. The token is sent in the `X-Owner-Token` header and compared in constant time. A wrong token is silently treated as a normal visit (no hint). After 5 wrong tokens from one visitor in a day, that visitor's tokens are ignored for the rest of the day. The owner skips only the per-visitor limit.
 - **Housekeeping:** the tally book deletes rows of earlier days on the next request.
 - **Fail closed:** without `IP_HASH_SECRET` the tool answers HTTP 500 ("not set up correctly") instead of running unprotected.
 - **Secrets to create in Cloudflare when publishing:** `GEMINI_API_KEY`, `GROQ_API_KEY`, `IP_HASH_SECRET`, `OWNER_TOKEN` (generate new random values for the live site; do not reuse the local ones). Optional settings: `DAILY_TRIES`, `GLOBAL_DAILY_REQUESTS`, `PROVIDER_CHAIN`.
 - Live-tested: per-visitor limit and separate visitors, IPv6 grouping, global cap (even for the owner), owner bypass, wrong-token lockout, oversized token, missing IP header, missing secrets. Server logs scanned: no secrets, addresses or topics.
+
+## Hardening review (step 4e)
+
+An independent code review (high effort) of the whole code base found 8 issues; all were fixed and re-tested:
+
+1. **Refund abuse.** Refunds (for "too vague" answers and AI outages) are limited to 3 per visitor per day (`MAX_REFUNDS_PER_DAY`); after that the request uses the try. The "your try was not used" wording is shown only when the refund really happened.
+2. **Cross-site requests.** `POST /api/angles` requires exactly `application/json` (so a web page on another site cannot send it without a permission check) and rejects requests whose `Sec-Fetch-Site` is not same-origin or whose `Origin` differs (HTTP 403). Requests without those headers (command-line tools) are allowed; the normal limits apply to them.
+3. **Site-wide cap is reserved atomically.** Each try reserves the chain length (3) in the global counter when it starts and settles to the number of requests really sent afterwards. Concurrent requests cannot overshoot the cap, and a cancelled request stays counted. The cap therefore closes slightly early (when fewer than 3 requests are left).
+4. **The AI's "too vague" message** is replaced by our own wording if it contains a link, any "word.letters" domain-like text or part of our instructions; curly quotes are straightened before the leak check.
+5. **Owner lockout is atomic.** Each token attempt is recorded before it is checked and cleared when correct, so parallel guesses cannot slip past the limit of 5. Minimum token length raised to 32 (64 random hex characters recommended).
+6. **Body size is limited in bytes while streaming** (2 KB), so a body without a length header cannot be buffered whole.
+7. **IP parsing** understands IPv4 hidden inside IPv6 (hex and dotted forms) and rejects IPv4 numbers above 255.
+8. **Copy button** no longer gets stuck on "Copied".
+
+Live checks after the fixes: refund cap (3 refunded, then charged), cross-site and content-type rejections spend no tries, oversized bodies rejected (413), 12 simultaneous wrong owner tokens lock the visitor out while the real owner is never locked out, 4 simultaneous requests against room for 2 reservations gave exactly 2 and 2, and settling from a reservation of 3 to 1 real request was observed. `npm audit`: 0 vulnerabilities. 55 unit tests pass.
+
+Observation: about 2 of 25 real answers from `gemini-3.1-flash-lite` were rejected as invalid (once a missing "take" field on angle 16, "Insider"); the fallback chain handled it each time.
 
 ## Test findings (step 2)
 

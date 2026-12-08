@@ -18,6 +18,17 @@ const LEAK_MARKERS = [
 
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
+// Web addresses and bare domain names ("word.letters"): the model must not be able to show a visitor a link or a
+// "go to this site" message. Any domain ending counts, because a fixed list of endings can never be complete.
+const LINK_LIKE = /https?:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b/i;
+
+// Curly quotes are straightened first, so a look-alike quote cannot hide a marker.
+const straighten = (text) => text.replace(/[“”„]/g, '"').replace(/[‘’‚]/g, "'");
+const leaksInstructions = (text) => {
+  const lower = straighten(text).toLowerCase();
+  return LEAK_MARKERS.some((marker) => lower.includes(marker));
+};
+
 function cleanText(value, max) {
   const text = String(value ?? '').replace(HIDDEN_CHARS, ' ').replace(/\s+/g, ' ').trim();
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
@@ -45,7 +56,10 @@ export function parseModelReply(text, lenses) {
   if (!data || typeof data !== 'object') return { kind: 'invalid', reason: 'not_json' };
 
   if (data.status === 'too_vague') {
-    return { kind: 'too_vague', message: cleanText(data.message, MAX_MESSAGE_LENGTH) || NOT_A_TOPIC_MESSAGE };
+    // The model's friendly message is shown only if it is clean; otherwise our own wording is used.
+    const message = cleanText(data.message, MAX_MESSAGE_LENGTH);
+    const clean = message && !leaksInstructions(message) && !LINK_LIKE.test(message);
+    return { kind: 'too_vague', message: clean ? message : NOT_A_TOPIC_MESSAGE };
   }
   if (data.status !== 'ok') return { kind: 'invalid', reason: 'bad_status' };
   if (!Array.isArray(data.angles) || data.angles.length !== lenses.length) return { kind: 'invalid', reason: 'wrong_count' };
@@ -70,7 +84,7 @@ export function parseModelReply(text, lenses) {
   }
 
   const everything = angles.map((a) => FIELDS.map((f) => a[f]).join(' ')).join(' ').toLowerCase();
-  if (LEAK_MARKERS.some((marker) => everything.includes(marker))) return { kind: 'invalid', reason: 'prompt_leak' };
+  if (leaksInstructions(everything)) return { kind: 'invalid', reason: 'prompt_leak' };
 
   return { kind: 'ok', angles };
 }

@@ -19,6 +19,9 @@ export const DEFAULT_DAILY_TRIES = 5;
 export const DEFAULT_GLOBAL_DAILY_REQUESTS = 400;
 // After this many wrong owner tokens from one visitor in a day, owner tokens from them are ignored.
 export const OWNER_MAX_FAILURES = 5;
+// Tries given back to one visitor per day (vague topics, AI outages). Beyond this a refused request uses the try,
+// so nobody can loop requests that cost AI quota but never count against them.
+export const MAX_REFUNDS_PER_DAY = 3;
 
 // "provider:model,provider:model" -> [{ provider, model }], or null if anything in it is invalid.
 export function parseChain(text) {
