@@ -14,6 +14,9 @@ dist/
 # Raw test runs (curated examples go in examples/ instead)
 test-output/
 
+# Private working files (screenshots of account pages, notes): never published
+z-mp/
+
 # Local tool settings
 .claude/settings.local.json
 

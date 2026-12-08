@@ -5,6 +5,9 @@
   "compatibility_date": "2026-12-01",
   // Wrangler collects anonymous usage data by default; keep it off for this project.
   "send_metrics": false,
+  // Publish on the free workers.dev address, and do not create extra public "preview" addresses for new versions.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
