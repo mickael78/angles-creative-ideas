@@ -156,13 +156,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .results-bar h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
 .buttons { display: flex; gap: 0.5rem; }
 
-.preview-note {
-  background: var(--warn-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.6rem 0.9rem;
-  font-size: 0.9375rem;
-}
+.model-note { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.875rem; }
 
 .cards { display: grid; gap: var(--gap); grid-template-columns: 1fr; }
 

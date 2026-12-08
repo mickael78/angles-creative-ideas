@@ -1,0 +1,42 @@
+// Settings that can change without touching the logic.
+
+// Tried in this order; the next one is used only if the previous fails.
+// Override without a code change by setting PROVIDER_CHAIN, e.g. "gemini:gemini-3.1-flash-lite,groq:openai/gpt-oss-120b".
+export const DEFAULT_CHAIN = [
+  { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+  { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+  { provider: 'groq', model: 'openai/gpt-oss-120b' },
+];
+
+// Normal answers take 5 to 18 seconds. A visitor should never wait more than about a minute and a half.
+export const PER_PROVIDER_TIMEOUT_MS = 30_000;
+export const TOTAL_BUDGET_MS = 75_000;
+export const MIN_ATTEMPT_MS = 5_000; // not worth starting another provider with less time than this left
+
+export const KNOWN_PROVIDERS = ['gemini', 'groq'];
+export const DEFAULT_DAILY_TRIES = 5;
+
+// "provider:model,provider:model" -> [{ provider, model }], or null if anything in it is invalid.
+export function parseChain(text) {
+  if (typeof text !== 'string' || !text.trim()) return null;
+  const chain = [];
+  for (const part of text.split(',')) {
+    const colon = part.indexOf(':');
+    if (colon === -1) return null;
+    const provider = part.slice(0, colon).trim();
+    const model = part.slice(colon + 1).trim();
+    if (!KNOWN_PROVIDERS.includes(provider) || !/^[A-Za-z0-9._/-]{1,80}$/.test(model)) return null;
+    chain.push({ provider, model });
+  }
+  return chain;
+}
+
+export function getChain(env) {
+  return parseChain(env.PROVIDER_CHAIN) ?? DEFAULT_CHAIN;
+}
+
+// Whole number from 1 to 1000, otherwise the default.
+export function getDailyTries(env) {
+  const n = Number(env.DAILY_TRIES);
+  return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : DEFAULT_DAILY_TRIES;
+}

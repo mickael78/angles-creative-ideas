@@ -78,6 +78,20 @@ Deliberate adaptations for a model with no life experience and no web access:
 - Google free-tier content may be used to improve Google's products; Groq's terms on this are still unchecked. The privacy note on the page covers both.
 - Keys live in `.env` (git-ignored). Never turn on billing on the Google project: it can end the free tier.
 
+## How a request is handled (built in step 4c)
+
+1. The Worker checks method, content type, body size (max 2 KB) and the shape of the JSON. Unknown dropdown ids are rejected.
+2. Obvious junk topics (keyboard mashing, no-vowel or 7+ consonant words) are rejected for free: no try used, no AI called.
+3. One try is used atomically in the Durable Object. No tries left: HTTP 429 with a friendly message.
+4. The provider chain runs: each model once, in order. Per-provider timeout 30 s; total budget 75 s (later models are skipped when less than 5 s is left). No same-model retries.
+5. The AI answer is validated before anyone sees it: valid JSON, exactly 18 angles, lens names in order (ignoring look-alike hyphens and capitals), all text fields present, long text trimmed, hidden characters removed, and rejected if it repeats our instructions. The lens name shown always comes from our own list.
+6. The visitor gets the try back when the AI says "too vague" or when every provider fails (HTTP 503 with a friendly message).
+7. Logs record only outcomes (provider, model, outcome, milliseconds), never topics, prompts or keys. Invalid answers log the field and angle number, not the text.
+
+Settings (all optional, with safe defaults): `PROVIDER_CHAIN` ("provider:model,provider:model") and `DAILY_TRIES` (1 to 1000, default 5). Prompt templates are bundled into the Worker as text (`rules` in `wrangler.jsonc`).
+
+Live tests in step 4c: real topics 8/8 and 1 more run through the chain; vague topics were refunded; the injection attempt did not leak; a broken first model fell through to the next; Groq answered as last resort; an all-fail case returned the friendly 503 and refunded the try. One Gemini call hung once for over 30 s, which is why the timeouts exist.
+
 ## Test findings (step 2)
 
 - The output format worked on every model that responded: valid JSON, 18 angles in order, all fields present.

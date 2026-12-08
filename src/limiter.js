@@ -29,4 +29,10 @@ export class Limiter extends DurableObject {
     );
     return { allowed: true, remaining: before - 1 };
   }
+
+  // Gives one try back (the answer failed, or the topic was too vague). Never goes below zero used.
+  refund(day, key, max) {
+    this.sql.exec('UPDATE tries SET count = MAX(count - 1, 0) WHERE day = ? AND key = ?', day, key);
+    return { remaining: this.remaining(day, key, max) };
+  }
 }

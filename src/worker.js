@@ -1,15 +1,17 @@
-// The "waiter": receives requests from the page, checks them, and talks to the tally book.
-// Step 4b: /api/angles returns placeholder angles. Step 4c connects the real AI providers.
+// The "waiter": receives requests from the page, checks them, asks the AI, and talks to the tally book.
 import lensData from '../prompts/lenses.json';
 import options from '../prompts/options.json';
-import { parseRequest, checkTopic } from './validate.js';
-import { buildSample } from './sample.js';
+import systemTemplate from '../prompts/system-prompt.md';
+import userTemplate from '../prompts/user-prompt.md';
+import { getChain, getDailyTries } from './config.js';
+import { countRequests, generateAngles } from './generate.js';
+import { checkTopic, parseRequest } from './validate.js';
 
 export { Limiter } from './limiter.js';
 
-const DAILY_TRIES = 5;
 const MAX_BODY_BYTES = 2048;
 const PREVIEW_KEY = 'preview'; // Step 4d replaces this with a hashed visitor id.
+const TEMPLATES = { system: systemTemplate, user: userTemplate };
 
 // The dropdown ids and labels the page needs. The prompt text behind each id never leaves the server.
 const publicOptions = Object.fromEntries(
@@ -55,29 +57,65 @@ async function handleAngles(request, env) {
 
   const parsed = parseRequest(body, options);
   if (!parsed.ok) return error(parsed.message, 400);
-  const { topic } = parsed.value;
 
+  const max = getDailyTries(env);
   const limiter = limiterFor(env);
-  const junk = checkTopic(topic);
+  const junk = checkTopic(parsed.value.topic);
   if (!junk.ok) {
-    // Obvious junk is rejected for free: no try is used.
-    return json({ status: 'too_vague', message: junk.message, remaining: await limiter.remaining(today(), PREVIEW_KEY, DAILY_TRIES), limit: DAILY_TRIES });
+    // Obvious junk is rejected for free: no try is used and no AI is called.
+    return json({ status: 'too_vague', message: junk.message, remaining: await limiter.remaining(today(), PREVIEW_KEY, max), limit: max });
   }
 
-  const used = await limiter.use(today(), PREVIEW_KEY, DAILY_TRIES);
+  const used = await limiter.use(today(), PREVIEW_KEY, max);
   if (!used.allowed) {
     return json(
       {
         status: 'limit',
-        message: `You've used all ${DAILY_TRIES} tries for today. The counter resets at midnight UTC, so please come back tomorrow.`,
+        message: `You've used all ${max} tries for today. The counter resets at midnight UTC, so please come back tomorrow.`,
         remaining: 0,
-        limit: DAILY_TRIES,
+        limit: max,
       },
       429
     );
   }
 
-  return json({ status: 'ok', preview: true, angles: buildSample(topic, lensData.lenses), remaining: used.remaining, limit: DAILY_TRIES });
+  let result;
+  try {
+    result = await generateAngles({
+      input: parsed.value,
+      lenses: lensData.lenses,
+      options,
+      templates: TEMPLATES,
+      env,
+      chain: getChain(env),
+      fetchImpl: fetch,
+    });
+  } catch (err) {
+    await limiter.refund(today(), PREVIEW_KEY, max);
+    throw err;
+  }
+
+  // What happened, never what was asked: no topic, prompt or key is logged.
+  console.log(JSON.stringify({ event: 'generate', status: result.status, requests: countRequests(result.attempts), attempts: result.attempts }));
+
+  if (result.status === 'ok') {
+    return json({ status: 'ok', angles: result.angles, model: result.model, remaining: used.remaining, limit: max });
+  }
+
+  // The visitor gets the try back when there is no answer to show.
+  const refunded = await limiter.refund(today(), PREVIEW_KEY, max);
+  if (result.status === 'too_vague') {
+    return json({ status: 'too_vague', message: result.message, remaining: refunded.remaining, limit: max });
+  }
+  return json(
+    {
+      status: 'error',
+      message: 'The AI services are busy right now. Your try was not used. Please try again in a minute.',
+      remaining: refunded.remaining,
+      limit: max,
+    },
+    503
+  );
 }
 
 export default {
@@ -88,7 +126,8 @@ export default {
 
       if (pathname === '/api/status') {
         if (request.method !== 'GET') return methodNotAllowed('GET');
-        return json({ remaining: await limiterFor(env).remaining(today(), PREVIEW_KEY, DAILY_TRIES), limit: DAILY_TRIES });
+        const max = getDailyTries(env);
+        return json({ remaining: await limiterFor(env).remaining(today(), PREVIEW_KEY, max), limit: max });
       }
 
       if (pathname === '/api/angles') return await handleAngles(request, env);
