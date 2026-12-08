@@ -16,6 +16,10 @@
   },
   // Lets the Worker include the prompt templates (.md files) as plain text.
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Keep our own log lines (provider, model, outcome, milliseconds) in the dashboard so a failed request can be explained.
+  // Cloudflare's automatic "invocation logs" are switched off: they record request metadata and headers, and this site
+  // promises not to keep raw visitor addresses. Our own lines never contain a topic, an address or a key.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } },
   "durable_objects": {
     "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }]
   },

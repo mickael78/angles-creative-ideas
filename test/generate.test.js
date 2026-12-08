@@ -38,9 +38,29 @@ test('invalid JSON, truncation and network errors each fall through, and all are
 test('a timeout is recorded as a timeout', async () => {
   const err = new Error('slow');
   err.name = 'TimeoutError';
-  const r = await run(fakeFetch([err, { body: geminiBody(good) }]));
+  // After a Google timeout the other Google model is skipped, so the next answer comes from Groq.
+  const r = await run(fakeFetch([err, { body: groqBody(good) }]));
   assert.equal(r.attempts[0].outcome, 'timeout');
   assert.equal(r.status, 'ok');
+});
+
+test('after a timeout the other model of the same provider is skipped and the next provider answers', async () => {
+  const slow = new Error('slow');
+  slow.name = 'TimeoutError';
+  const f = fakeFetch([slow, { body: groqBody(good) }]);
+  const r = await run(f);
+  assert.equal(r.status, 'ok');
+  assert.equal(r.model, 'openai/gpt-oss-120b');
+  assert.deepEqual(r.attempts.map((a) => a.outcome), ['timeout', 'skipped', 'ok']);
+  assert.equal(f.calls.length, 2, 'the second Google model was never called');
+  assert.equal(countRequests(r.attempts), 2, 'a skipped model is not counted against the daily cap');
+});
+
+test('an error that is not a timeout does not skip the next model of the same provider', async () => {
+  const f = fakeFetch([{ status: 503 }, { body: geminiBody(good) }]);
+  const r = await run(f);
+  assert.equal(r.model, 'gemini-3.5-flash-lite');
+  assert.deepEqual(r.attempts.map((a) => a.outcome), ['http:503', 'ok']);
 });
 
 test('Groq is the last resort and uses low reasoning effort', async () => {
