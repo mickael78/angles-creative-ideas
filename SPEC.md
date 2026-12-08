@@ -16,6 +16,12 @@ What this means for every design decision:
 
 Direction change (2026-12-08): the first version produced essay-style commentary on a topic (the original `mp-creative-angles` skill's idea of "angles"). The owner clarified that angles means **marketing angles for something the visitor wants to promote**. The tool was redesigned as marketing-only: 18 marketing angle types and a card with headline, idea, audience, format, and objection plus proof.
 
+## Decisions about publishing (2026-12-08)
+
+- The README is English only. Romanian support exists for the owner's own clients in Romania, not as a public feature, so the README mentions only that the cards follow the language of the topic.
+- No example results are published in the repository (the owner chose "none"). The README links to the live tool instead. Files in `z-mp/` (screenshots, real client tests such as the credit-card campaign) are private and never committed.
+- Cloudflare keeps its own standard access logs of visits (visible to the account owner under Observability, Logs, HTTP requests). The README says so; the page's privacy text does not yet mention it (proposed to the owner, not applied).
+
 ## Identity
 
 | Item | Decision |
