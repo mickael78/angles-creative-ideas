@@ -4,7 +4,7 @@
 export const TOPIC_MAX_LENGTH = 200;
 
 const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-const GROUPS = ['purpose', 'audience', 'voice'];
+const GROUPS = ['purpose', 'audience', 'placement', 'voice'];
 
 export const NOT_A_TOPIC_MESSAGE =
   'That doesn\'t look like a topic yet. Try a few real words, for example "remote work" or "learning to cook".';

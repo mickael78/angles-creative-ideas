@@ -15,7 +15,7 @@ const els = {
   copyAll: $('copy-all'),
   download: $('download'),
 };
-const GROUPS = ['purpose', 'audience', 'voice'];
+const GROUPS = ['purpose', 'audience', 'placement', 'voice'];
 const FIELDS = [
   ['Headline', 'headline'],
   ['The idea', 'idea'],
@@ -106,6 +106,7 @@ els.form.addEventListener('submit', async (event) => {
         topic,
         purpose: $('purpose').value,
         audience: $('audience').value,
+        placement: $('placement').value,
         voice: $('voice').value,
       }),
     });

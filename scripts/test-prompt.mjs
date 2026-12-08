@@ -39,6 +39,7 @@ const systemPrompt = read('prompts/system-prompt.md')
   .replace('{{PURPOSE}}', pick('purpose'))
   .replace('{{AUDIENCE}}', pick('audience'))
   .replace('{{VOICE}}', pick('voice'))
+  .replace('{{PLACEMENT}}', pick('placement'))
   .replace('{{LENS_COUNT}}', String(lenses.length));
 const userPrompt = read('prompts/user-prompt.md').replace('{{TOPIC}}', topic);
 

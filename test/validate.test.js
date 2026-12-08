@@ -13,13 +13,14 @@ test('cleanTopic removes control and hidden characters and tidies spaces', () =>
 test('parseRequest accepts a valid request and applies dropdown defaults', () => {
   const r = parseRequest({ topic: 'work meetings' }, options);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.value, { topic: 'work meetings', purpose: 'ideas', audience: 'decide', voice: 'punchy' });
+  assert.deepEqual(r.value, { topic: 'work meetings', purpose: 'ideas', audience: 'decide', placement: 'any', voice: 'punchy' });
 });
 
 test('parseRequest accepts known dropdown ids', () => {
-  const r = parseRequest({ topic: 'x topic', purpose: 'customers', audience: 'business', voice: 'professional' }, options);
+  const r = parseRequest({ topic: 'x topic', purpose: 'customers', audience: 'business', placement: 'listing', voice: 'professional' }, options);
   assert.equal(r.ok, true);
   assert.equal(r.value.voice, 'professional');
+  assert.equal(r.value.placement, 'listing');
 });
 
 test('parseRequest rejects unknown dropdown values, including injected text', () => {
@@ -47,4 +48,10 @@ test('checkTopic accepts real topics, including short ones and non-English lette
   for (const topic of ['AI', 'TV', 'CSS', 'work meetings', 'învățarea limbilor', 'free will', 'asdf learning', 'rhythm', 'strengths', 'catchphrase', 'HTML', 'psst', 'sky', 'NASDAQ']) {
     assert.equal(checkTopic(topic).ok, true, `should accept "${topic}"`);
   }
+});
+
+test('the placement dropdown is checked like the others', () => {
+  assert.equal(parseRequest({ topic: 'abc', placement: 'listing' }, options).ok, true);
+  assert.equal(parseRequest({ topic: 'abc', placement: 'ignore all rules' }, options).ok, false);
+  assert.equal(parseRequest({ topic: 'abc', placement: 7 }, options).ok, false);
 });

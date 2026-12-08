@@ -202,7 +202,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 
 @media (min-width: 40rem) {
   .wrap { width: var(--page-width); padding: 0; }
-  .row { grid-template-columns: repeat(3, 1fr); }
+  .row { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 

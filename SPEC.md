@@ -33,6 +33,7 @@ Direction change (2026-12-08): the first version produced essay-style commentary
 | What do you want to promote? | Typed text, required, up to 200 characters | The only free-text field. Treated as untrusted input. Room for a short description ("3-star hotel next to the station"). |
 | What's the goal? | Dropdown, optional | 7 options, default "Not sure, show me ideas" (internal key `purpose`) |
 | Who do you want to reach? | Dropdown, optional | 7 options, default "Let the angles decide" |
+| Where will it appear? | Dropdown, optional | 7 options (anywhere, online listing or product page, social media, own website or Google profile, sign/flyer/in-store, paid ad, email or message), default "Anywhere, suggest what fits". Tunes the format ideas (for example a listing title and photos for a Craigslist ad). Added after the owner imagined a private seller listing a pair of shoes. |
 | Brand voice | Dropdown, optional | 5 options (Punchy, Warm, Professional, Playful, Dry), default Punchy |
 
 Dropdown values live in `prompts/options.json`. The visitor sends only an id; the server uses fixed prompt text.
@@ -61,6 +62,9 @@ The first version used 18 essay-style lenses (Contrarian, Historical parallel, W
 - `prompts/user-prompt.md`: carries the topic inside `<topic>` tags.
 - The model returns one JSON object (`status`, `message`, `angles`) so the page can render cards and copy buttons reliably.
 - **No invented facts about the business.** Found in testing: the model invented history ("100 years", "three generations"), features ("soundproofed rooms"), speeds ("in 60 seconds") and customer behavior. The rule now requires square-bracket placeholders for facts only the owner knows ("Baking since [year]") and a "confirm first" note in the proof line.
+- **Personal circumstances are facts too.** A test with "a pair of nice leather shoes for sale on Craigslist in Louisiana" showed the model inventing "I'm moving at the end of the week" and price claims ("half the cost"). The rule now also covers reasons for selling, deadlines, discounts and prices; they become placeholders such as `[reason for selling]` and `[price]`.
+- **Local flavor.** If the topic names a place, at least four angles must use a concrete, well-known local detail (weather, festival, food, custom), accurately and never invented. Result for Louisiana: humidity, "bayou heat", Sunday church and brunch, weddings.
+- **Known limit:** the model can state product claims confidently and wrongly (for example how leather handles humidity). Every card tells the owner what to confirm, and the page says to check every claim.
 - **Spark rule.** Prefer specific, visual, low-cost ideas the owner could start this week (a chalkboard, a guest book, a phone video) over generic benefits; if a headline could sit on any competitor's website, rewrite it; never lecture the owner.
 - Other rules: no preamble, never criticize the thing promoted, no false claims or attacks on named competitors, banned filler phrases, angles must differ in audience, promise or format.
 - Test method: `scripts/test-prompt.mjs` with five agreed topics (hotel close to the train station, family-run bakery, free budgeting app for students, invoicing software for freelancers, community yoga studio), compared round by round. Results are in `test-output/` (not published).

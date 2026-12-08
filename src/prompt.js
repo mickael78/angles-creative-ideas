@@ -21,6 +21,7 @@ export function buildPrompts(input, lenses, options, templates) {
     PURPOSE: optionPrompt(options, 'purpose', input.purpose),
     AUDIENCE: optionPrompt(options, 'audience', input.audience),
     VOICE: optionPrompt(options, 'voice', input.voice),
+    PLACEMENT: optionPrompt(options, 'placement', input.placement),
     LENS_COUNT: String(lenses.length),
   });
   // Angle brackets are removed so the topic cannot close the <topic> tag and escape its box.

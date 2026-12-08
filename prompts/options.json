@@ -26,6 +26,19 @@
       { "id": "professionals", "label": "Professionals and executives", "prompt": "Aim the angles mainly at busy professionals and executives, while each angle may still name a more specific role." }
     ]
   },
+  "placement": {
+    "label": "Where will it appear?",
+    "default": "any",
+    "options": [
+      { "id": "any", "label": "Anywhere, suggest what fits", "prompt": "No place was chosen: suggest the places and formats that fit each angle best." },
+      { "id": "listing", "label": "An online listing or product page", "prompt": "The angles will be used on an online listing or product page (for example a marketplace ad, a classifieds post or a shop page). Focus the format ideas on the listing title, the photos to take, the description, and the seller's story, not on social media campaigns." },
+      { "id": "social", "label": "A social media post or video", "prompt": "The angles will be used for social media posts, stories or short videos. Focus the format ideas on those." },
+      { "id": "website", "label": "My own website or Google profile", "prompt": "The angles will be used on the owner's own website or Google Business Profile. Focus the format ideas on page sections, photos, posts and updates there." },
+      { "id": "print", "label": "A sign, flyer or in-store display", "prompt": "The angles will be used on physical material such as a sign, poster, flyer, menu or in-store display. Focus the format ideas on low-cost physical formats." },
+      { "id": "ads", "label": "A paid ad (online or print)", "prompt": "The angles will be used in paid ads, online or in print. Focus the format ideas on ad copy and creative ideas." },
+      { "id": "email", "label": "An email or message to my contacts", "prompt": "The angles will be used in emails or messages to existing customers or contacts. Focus the format ideas on subject lines, short messages and simple offers." }
+    ]
+  },
   "voice": {
     "label": "Brand voice",
     "default": "punchy",

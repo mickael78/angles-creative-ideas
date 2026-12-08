@@ -35,3 +35,19 @@ test('a hostile topic cannot expand placeholders or close the topic tag', () => 
 test('buildPrompts rejects an unknown dropdown id', () => {
   assert.throws(() => buildPrompts({ ...input, voice: 'nope' }, lenses, options, templates));
 });
+
+test('the chosen place is put into the prompt, and the default asks the AI to suggest places', () => {
+  const listing = buildPrompts({ ...input, placement: 'listing' }, lenses, options, templates).system;
+  assert.ok(listing.includes('online listing or product page'));
+  assert.ok(listing.includes('the listing title, the photos to take'));
+  const any = buildPrompts(input, lenses, options, templates).system;
+  assert.ok(any.includes('suggest the places and formats that fit each angle best'));
+  assert.doesNotMatch(any, /\{\{[A-Z_]+\}\}/);
+});
+
+test('the prompt contains the safety and spark rules we rely on', () => {
+  const { system } = buildPrompts(input, lenses, options, templates);
+  for (const phrase of ['reasons for selling', 'square-bracket placeholder', 'could not be about any other place', 'could appear on any competitor']) {
+    assert.ok(system.includes(phrase), `missing rule: ${phrase}`);
+  }
+});

@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 export const lenses = JSON.parse(read('prompts/lenses.json')).lenses;
 export const options = JSON.parse(read('prompts/options.json'));
 export const templates = { system: read('prompts/system-prompt.md'), user: read('prompts/user-prompt.md') };
-export const input = { topic: 'hotel close to the train station', purpose: 'ideas', audience: 'decide', voice: 'punchy' };
+export const input = { topic: 'hotel close to the train station', purpose: 'ideas', audience: 'decide', placement: 'any', voice: 'punchy' };
 
 // A well-formed model answer: one angle per lens, in order.
 export function validAnswer(overrides = {}) {

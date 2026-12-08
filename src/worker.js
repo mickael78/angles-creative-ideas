@@ -19,7 +19,7 @@ const CAPACITY_MESSAGE =
 
 // The dropdown ids and labels the page needs. The prompt text behind each id never leaves the server.
 const publicOptions = Object.fromEntries(
-  ['purpose', 'audience', 'voice'].map((group) => [
+  ['purpose', 'audience', 'placement', 'voice'].map((group) => [
     group,
     {
       label: options[group].label,
