@@ -3,9 +3,9 @@
 
 import { NOT_A_TOPIC_MESSAGE } from './validate.js';
 
-const FIELDS = ['name', 'premise', 'take', 'hook', 'risk'];
+const FIELDS = ['name', 'audience', 'idea', 'headline', 'format', 'proof'];
 // Generous caps (the prompt asks for far less). Longer text is trimmed, not rejected.
-const MAX_LENGTH = { name: 80, premise: 400, take: 900, hook: 300, risk: 300 };
+const MAX_LENGTH = { name: 80, audience: 300, idea: 300, headline: 140, format: 300, proof: 450 };
 const MAX_MESSAGE_LENGTH = 200;
 
 // If any of these appear in an answer, the model has been tricked into repeating its instructions.

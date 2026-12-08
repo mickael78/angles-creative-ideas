@@ -88,8 +88,8 @@ test('requests carry the key in a header, never in the URL or body, and the topi
   assert.ok(!call.url.includes(ENV.GEMINI_API_KEY));
   assert.ok(!call.init.body.includes(ENV.GEMINI_API_KEY));
   const body = JSON.parse(call.init.body);
-  assert.ok(body.contents[0].parts[0].text.includes('<topic>work meetings</topic>'));
-  assert.ok(!body.system_instruction.parts[0].text.includes('work meetings'));
+  assert.ok(body.contents[0].parts[0].text.includes(`<topic>${input.topic}</topic>`));
+  assert.ok(!body.system_instruction.parts[0].text.includes(input.topic));
 });
 
 test('every request gets a timeout signal, and a slow chain stops when the total budget is spent', async () => {
@@ -109,7 +109,7 @@ test('attempts never contain the topic, the prompt or a key', async () => {
   const f = fakeFetch([{ status: 503 }, { status: 503 }, { status: 503 }]);
   const r = await run(f);
   const logged = JSON.stringify(r.attempts);
-  assert.ok(!logged.includes('work meetings'));
+  assert.ok(!logged.includes(input.topic));
   assert.ok(!logged.includes(ENV.GEMINI_API_KEY));
   assert.ok(!logged.includes(ENV.GROQ_API_KEY));
 });

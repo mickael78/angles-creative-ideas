@@ -1,39 +1,40 @@
 {
-  "_note": "Dropdown options. The visitor only ever sends an 'id'. The server looks the id up here and uses the fixed 'prompt' text. Free text from the visitor is never used in these fields.",
+  "_note": "Dropdown options. The visitor only ever sends an 'id'. The server looks the id up here and uses the fixed 'prompt' text. Free text from the visitor is never used in these fields. The group keys (purpose, audience, voice) are internal names; 'purpose' is shown to visitors as the goal.",
   "purpose": {
-    "label": "What it's for",
-    "default": "exploring",
+    "label": "What's the goal?",
+    "default": "ideas",
     "options": [
-      { "id": "exploring", "label": "Not sure / just exploring", "prompt": "The user is just exploring and has no specific use in mind." },
-      { "id": "content", "label": "Content (article, video, post, talk)", "prompt": "The angles will be used to create a piece of content such as an article, video, post or talk." },
-      { "id": "strategy", "label": "Strategy or a decision", "prompt": "The angles will be used to think through a strategy or a decision." },
-      { "id": "product", "label": "Product, brand or naming", "prompt": "The angles will be used for a product, a brand or naming." },
-      { "id": "learning", "label": "Learning or understanding a subject", "prompt": "The angles will be used to learn or better understand the subject." },
-      { "id": "creative", "label": "Creative work (story, art, design)", "prompt": "The angles will be used as inspiration for creative work such as a story, art or design." },
-      { "id": "other", "label": "Something else", "prompt": "The user has another purpose not listed." }
+      { "id": "ideas", "label": "Not sure, show me ideas", "prompt": "The user has not chosen a specific goal and wants a wide range of marketing ideas." },
+      { "id": "customers", "label": "Get more customers or bookings", "prompt": "The goal is to win more customers, sales or bookings." },
+      { "id": "awareness", "label": "Build awareness", "prompt": "The goal is to build awareness among people who do not know the offer yet." },
+      { "id": "launch", "label": "Launch something new", "prompt": "The goal is to launch something new and create early interest." },
+      { "id": "retention", "label": "Keep or win back customers", "prompt": "The goal is to keep existing customers happy and win back customers who have drifted away." },
+      { "id": "trust", "label": "Build trust and reputation", "prompt": "The goal is to build trust and a strong reputation." },
+      { "id": "standout", "label": "Stand out from competitors", "prompt": "The goal is to stand out from similar competing offers." }
     ]
   },
   "audience": {
-    "label": "Audience",
-    "default": "none",
+    "label": "Who do you want to reach?",
+    "default": "decide",
     "options": [
-      { "id": "none", "label": "No one in particular / myself", "prompt": "There is no specific audience; the angles are for the user themselves." },
-      { "id": "public", "label": "General public", "prompt": "The audience is the general public." },
-      { "id": "professionals", "label": "Professionals in my field", "prompt": "The audience is professionals who already know the field." },
-      { "id": "clients", "label": "Clients or customers", "prompt": "The audience is clients or customers." },
-      { "id": "beginners", "label": "Students or beginners", "prompt": "The audience is students or beginners who are new to the subject." },
-      { "id": "leaders", "label": "Leaders and decision-makers", "prompt": "The audience is leaders and decision-makers with limited time." },
-      { "id": "skeptics", "label": "Experts and skeptics", "prompt": "The audience is experts and skeptics who will challenge weak claims." }
+      { "id": "decide", "label": "Let the angles decide", "prompt": "No audience was chosen: each angle should pick the audience that fits its idea best." },
+      { "id": "consumers", "label": "Everyday consumers", "prompt": "Aim the angles mainly at everyday consumers, while each angle may still name a more specific group." },
+      { "id": "business", "label": "Businesses (B2B)", "prompt": "Aim the angles mainly at business customers who buy for their company, while each angle may still name a more specific role." },
+      { "id": "locals", "label": "Local residents", "prompt": "Aim the angles mainly at people who live in the local area, while each angle may still name a more specific group." },
+      { "id": "families", "label": "Families", "prompt": "Aim the angles mainly at families, while each angle may still name a more specific type of family." },
+      { "id": "young", "label": "Young adults and students", "prompt": "Aim the angles mainly at young adults and students, while each angle may still name a more specific group." },
+      { "id": "professionals", "label": "Professionals and executives", "prompt": "Aim the angles mainly at busy professionals and executives, while each angle may still name a more specific role." }
     ]
   },
   "voice": {
-    "label": "Voice",
+    "label": "Brand voice",
     "default": "punchy",
     "options": [
-      { "id": "punchy", "label": "Punchy: short, bold, high energy", "prompt": "Write in a punchy voice: short sentences, bold claims, high energy." },
-      { "id": "dry", "label": "Dry: understated, deadpan", "prompt": "Write in a dry voice: understated, deadpan, no exclamation marks." },
-      { "id": "academic", "label": "Academic: formal, precise, analytical", "prompt": "Write in an academic voice: formal, precise and analytical, without jargon for its own sake." },
-      { "id": "warm", "label": "Warm: conversational and friendly", "prompt": "Write in a warm voice: conversational, friendly and approachable." }
+      { "id": "punchy", "label": "Punchy: short, bold, high energy", "prompt": "Write the headlines and text in a punchy voice: short sentences, bold claims, high energy." },
+      { "id": "warm", "label": "Warm: friendly and welcoming", "prompt": "Write the headlines and text in a warm voice: friendly, welcoming and human." },
+      { "id": "professional", "label": "Professional: clear, credible, polished", "prompt": "Write the headlines and text in a professional voice: clear, credible and polished, without jargon for its own sake." },
+      { "id": "playful", "label": "Playful: light, witty, fun", "prompt": "Write the headlines and text in a playful voice: light, witty and fun, without being silly." },
+      { "id": "dry", "label": "Dry: understated, deadpan", "prompt": "Write the headlines and text in a dry voice: understated and deadpan, with no exclamation marks." }
     ]
   }
 }

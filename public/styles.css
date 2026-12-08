@@ -190,6 +190,9 @@ button:disabled { opacity: 0.6; cursor: progress; }
 
 .card .copy-one { align-self: flex-start; margin-top: 0.25rem; }
 
+/* The headline is the most reusable part of a card, so it stands out */
+.card .field-headline dd { font-size: 1.1rem; font-weight: 650; line-height: 1.35; }
+
 /* ---------- Footer ---------- */
 
 .site-footer { margin: 2.5rem 0 2rem; color: var(--muted); font-size: 0.9375rem; }

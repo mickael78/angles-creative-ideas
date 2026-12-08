@@ -13,13 +13,13 @@ test('cleanTopic removes control and hidden characters and tidies spaces', () =>
 test('parseRequest accepts a valid request and applies dropdown defaults', () => {
   const r = parseRequest({ topic: 'work meetings' }, options);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.value, { topic: 'work meetings', purpose: 'exploring', audience: 'none', voice: 'punchy' });
+  assert.deepEqual(r.value, { topic: 'work meetings', purpose: 'ideas', audience: 'decide', voice: 'punchy' });
 });
 
 test('parseRequest accepts known dropdown ids', () => {
-  const r = parseRequest({ topic: 'x topic', purpose: 'strategy', audience: 'skeptics', voice: 'academic' }, options);
+  const r = parseRequest({ topic: 'x topic', purpose: 'customers', audience: 'business', voice: 'professional' }, options);
   assert.equal(r.ok, true);
-  assert.equal(r.value.voice, 'academic');
+  assert.equal(r.value.voice, 'professional');
 });
 
 test('parseRequest rejects unknown dropdown values, including injected text', () => {

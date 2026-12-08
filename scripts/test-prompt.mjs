@@ -119,8 +119,8 @@ function parseReply(text) {
   return JSON.parse(t.slice(a, b + 1));
 }
 
-const BANNED = ['embrace', 'leverage', 'it depends', 'consider the user', 'here are some ideas', "in today's world"];
-const FIELDS = ['name', 'lens', 'premise', 'take', 'hook', 'risk'];
+const BANNED = ['unforgettable', 'unique experience', 'world-class', 'state of the art', 'elevate', 'unlock', 'game-changer', 'it depends', 'here are some ideas'];
+const FIELDS = ['name', 'lens', 'audience', 'idea', 'headline', 'format', 'proof'];
 
 function check(result) {
   const problems = [];
@@ -151,14 +151,14 @@ function check(result) {
   const words = angles.reduce((n, a) => n + FIELDS.map((f) => a[f] ?? '').join(' ').split(/\s+/).length, 0);
   notes.push(`approx. words in angles: ${words}`);
   // Word limits from the prompt (20% tolerance); reported as a note, not a failure.
-  const LIMITS = { premise: 30, take: 70, hook: 25, risk: 20 };
+  const LIMITS = { audience: 30, idea: 25, headline: 12, format: 25, proof: 40 };
   let over = 0;
   for (const a of angles) {
     for (const [f, max] of Object.entries(LIMITS)) {
       if (String(a[f] ?? '').split(/\s+/).filter(Boolean).length > Math.ceil(max * 1.2)) over++;
     }
   }
-  notes.push(`fields over their word limit (+20%): ${over} of ${angles.length * 4}`);
+  notes.push(`fields over their word limit (+20%): ${over} of ${angles.length * 5}`);
   return { problems, notes };
 }
 
@@ -167,7 +167,7 @@ function toMarkdown(result) {
   return result.angles
     .map(
       (a, i) =>
-        `### ${i + 1}. ${a.name}\n**Lens:** ${a.lens}\n\n**Premise:** ${a.premise}\n\n**The take:** ${a.take}\n\n**Hook:** ${a.hook}\n\n**Risk:** ${a.risk}\n`
+        `### ${i + 1}. ${a.name}\n**Angle type:** ${a.lens}\n\n**Headline:** ${a.headline}\n\n**The idea:** ${a.idea}\n\n**Who it's for:** ${a.audience}\n\n**Format:** ${a.format}\n\n**Objection and proof:** ${a.proof}\n`
     )
     .join('\n');
 }

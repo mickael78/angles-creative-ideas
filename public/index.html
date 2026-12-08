@@ -3,50 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Angles: 18 creative angles on any topic</title>
-  <meta name="description" content="Type a topic and get 18 distinct creative angles, one for each lens. Free, no sign-up.">
+  <title>Angles: 18 marketing angles for anything you want to promote</title>
+  <meta name="description" content="Describe what you want to promote and get 18 distinct marketing angles, each with a headline, a target audience, a format idea and the proof to back it up. Free, no sign-up.">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
       <h1>Angles</h1>
-      <p class="tagline">Type a topic. Get 18 genuinely different ways to look at it, one for each lens.</p>
+      <p class="tagline">Describe what you want to promote. Get 18 genuinely different marketing angles, each with a headline, a target audience, a format idea and the proof to back it up.</p>
     </div>
   </header>
 
   <main class="wrap">
     <form id="angle-form" novalidate>
       <div class="field">
-        <label for="topic">Topic</label>
-        <input id="topic" name="topic" type="text" maxlength="120" required autocomplete="off"
-               placeholder="e.g. remote work, learning to cook, electric scooters">
+        <label for="topic">What do you want to promote?</label>
+        <input id="topic" name="topic" type="text" maxlength="200" required autocomplete="off"
+               placeholder="e.g. hotel close to the train station, family-run bakery, budgeting app for students">
       </div>
 
       <div class="row">
         <div class="field">
-          <label for="purpose">What it's for</label>
+          <label for="purpose">What's the goal?</label>
           <select id="purpose" name="purpose"></select>
         </div>
         <div class="field">
-          <label for="audience">Audience</label>
+          <label for="audience">Who do you want to reach?</label>
           <select id="audience" name="audience"></select>
         </div>
         <div class="field">
-          <label for="voice">Voice</label>
+          <label for="voice">Brand voice</label>
           <select id="voice" name="voice"></select>
         </div>
       </div>
 
       <div class="actions">
-        <button type="submit" id="submit">Get angles</button>
+        <button type="submit" id="submit">Get marketing angles</button>
         <p id="tries" class="tries" aria-live="polite"></p>
       </div>
     </form>
 
     <p class="notice">
-      Please don't enter private or confidential information. The angles are AI-generated ideas to think with,
-      not facts, so check anything you plan to rely on.
+      Please don't enter private or confidential information. The angles are AI-generated starting points, not
+      facts or finished campaigns: check every claim, price and promise before you use anything.
     </p>
 
     <div id="message" class="message" role="status" aria-live="polite" hidden></div>

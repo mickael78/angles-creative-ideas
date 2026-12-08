@@ -1,7 +1,7 @@
 // Input checks for POST /api/angles.
 // Pure functions (no Cloudflare APIs) so they can be unit-tested with `npm test`.
 
-export const TOPIC_MAX_LENGTH = 120;
+export const TOPIC_MAX_LENGTH = 200;
 
 const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const GROUPS = ['purpose', 'audience', 'voice'];

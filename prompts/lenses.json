@@ -1,113 +1,113 @@
 {
-  "_note": "The 18 fixed lenses. 'description' is the instruction sent to the model. 'example' uses the topic 'work meetings' and is for humans; whether to send it to the model is decided during prompt testing (examples can make small models copy the example topic).",
+  "_note": "The 18 marketing angle types, all used in every result. 'description' is the instruction sent to the model. 'example' is for humans (it uses the topic 'a hotel close to the train station') and is NOT sent to the model, because small models tend to copy examples.",
   "lenses": [
     {
-      "id": "contrarian",
-      "name": "Contrarian",
-      "description": "Argue against the default, widely accepted take on the topic.",
-      "example": "Meetings aren't the problem. The problem is that nowhere else is allowed to make decisions."
+      "id": "benefit-led",
+      "name": "Benefit-led",
+      "description": "Lead with the single most valuable result the customer gets, described the way the customer would say it, not as a list of features.",
+      "example": "Platform to pillow: 90 seconds from train to bed."
     },
     {
-      "id": "wrong-question",
-      "name": "Wrong question",
-      "description": "Name the question people usually ask about this topic, argue that it is the wrong one, then name the better question and start answering it.",
-      "example": "We ask 'how do we shorten meetings?' The real question is 'which decisions have no owner?'"
+      "id": "pain-point",
+      "name": "Pain point",
+      "description": "Start from one specific frustration the target customer has today and show how the offer removes it.",
+      "example": "No more dragging luggage through the rain, hunting for a taxi."
     },
     {
-      "id": "first-principles",
-      "name": "First principles",
-      "description": "Strip the topic down to its basic purpose and rebuild the view from there.",
-      "example": "A meeting either moves information or makes a decision. If it does neither, it is a ritual."
+      "id": "objection-flip",
+      "name": "Objection flip",
+      "description": "Take the biggest doubt or weakness people have about this kind of offer and turn it into a reason to choose it.",
+      "example": "Yes, trains pass nearby. Here is our quiet-room guarantee."
     },
     {
-      "id": "historical-parallel",
-      "name": "Historical parallel",
-      "description": "Compare the topic to a real, well-known historical event or period that you are certain about. Say briefly what actually happened and why the parallel holds. If you are not certain of a historical fact, choose a different parallel. Never invent history.",
-      "example": "Medieval guild meetings enforced quality. Modern stand-ups enforce visibility."
+      "id": "audience-niche",
+      "name": "Audience niche",
+      "description": "Pick one specific segment of customers and make a promise written just for them.",
+      "example": "Interrail travelers: a rail-friendly base with luggage storage."
     },
     {
-      "id": "incentives",
-      "name": "Incentives",
-      "description": "Follow who is rewarded or punished for what, and explain the topic through those incentives.",
-      "example": "Meetings persist because a full calendar signals importance."
+      "id": "moment",
+      "name": "Moment",
+      "description": "Tie the offer to one specific situation, time or occasion in which people need it most.",
+      "example": "The last-train rescue: arrive after midnight, stress-free."
     },
     {
-      "id": "who-loses",
-      "name": "Who loses",
-      "description": "Ask who would be hurt by a change in this topic, and what that reveals.",
-      "example": "Killing meetings hurts the manager whose only visible output is the meeting."
+      "id": "emotion",
+      "name": "Emotion",
+      "description": "Sell one feeling (relief, pride, belonging, excitement, safety) instead of a feature.",
+      "example": "The relief of being exactly where the journey ends."
     },
     {
-      "id": "metaphor",
-      "name": "Metaphor",
-      "description": "Explain the topic through a metaphor from a completely different world.",
-      "example": "A meeting is a shared hallucination with an agenda."
+      "id": "social-proof",
+      "name": "Social proof",
+      "description": "Build the angle on what real customers say or do (reviews, stories, user content). Describe what to collect and how to show it. Never invent quotes, names or numbers.",
+      "example": "Reviews from guests who arrived by train, in their own words."
     },
     {
-      "id": "scene",
-      "name": "Scene",
-      "description": "Describe one specific imagined moment: a kind of person, a place, a time, and something that happens. It must read as a scene, not as advice or a rule. Present it clearly as imagined, never as a true story or real experience.",
-      "example": "Forty minutes of silence until the newest person asks one question."
+      "id": "proof-test",
+      "name": "Proof test",
+      "description": "Build the angle on a measurement, test or demonstration the business could run and publish. Describe the test. Never state results.",
+      "example": "We timed the walk and measured the night noise. Both are on our site."
     },
     {
-      "id": "mundane-practical",
-      "name": "Mundane-practical",
-      "description": "Focus on the small, unglamorous, doable step that actually changes things.",
-      "example": "The first two minutes decide the meeting. Here is what to do with them."
+      "id": "local-pride",
+      "name": "Local pride",
+      "description": "Make the neighborhood, local partners or the community the heart of the message.",
+      "example": "A day-trips-by-rail map made with local cafes and museums."
     },
     {
-      "id": "scale-shift",
-      "name": "Scale-shift",
-      "description": "Zoom in or out in time or size, for example ten years ahead, or a thousand times bigger or smaller.",
-      "example": "In ten years an AI attends for you. What still needs humans in a room?"
+      "id": "story",
+      "name": "Story",
+      "description": "Use the people, the origin or the behind-the-scenes craft as the story. Do not invent facts about the business; suggest which kind of story to tell and how.",
+      "example": "The people who greet the very first and last trains."
     },
     {
-      "id": "audience-flip",
-      "name": "Audience flip",
-      "description": "View the topic through the eyes of a specific different person who experiences it differently.",
-      "example": "The meeting as experienced by the person invited only 'to be informed'."
+      "id": "offer-bundle",
+      "name": "Offer or bundle",
+      "description": "Shape a package, guarantee, partnership or pricing idea that makes choosing easier. Do not state real prices.",
+      "example": "Rail ticket, room and late checkout at one price."
     },
     {
-      "id": "feedback-loop",
-      "name": "Feedback loop",
-      "description": "Find the self-reinforcing cycle at work in the topic, where cause and effect feed each other.",
-      "example": "More meetings create coordination debt, which creates more meetings."
+      "id": "honest-urgency",
+      "name": "Honest urgency",
+      "description": "Use a genuine reason to act now (season, limited capacity, a deadline). Suggest which real limit to use; never invent scarcity.",
+      "example": "Festival-weekend early-bird rates, limited rooms."
     },
     {
-      "id": "constraint",
-      "name": "Constraint",
-      "description": "Remove or add a rule or resource and explore what changes ('what if X didn't exist?').",
-      "example": "What if meetings were banned for a month?"
+      "id": "contrast",
+      "name": "Contrast",
+      "description": "Show what the usual alternative costs the customer in time, money or hassle. Never name or attack a specific competitor.",
+      "example": "The airport hotel costs an hour each way. We cost a short walk."
     },
     {
-      "id": "craft",
-      "name": "Craft",
-      "description": "Show how a real expert actually does it, focusing on technique rather than theory.",
-      "example": "How a skilled facilitator handles interruptions."
+      "id": "surprise-use",
+      "name": "Surprise use",
+      "description": "Find an unexpected way or situation in which people could use the offer.",
+      "example": "A day-room for long layovers: shower, desk, nap."
     },
     {
-      "id": "hostile-reader",
-      "name": "Hostile reader",
-      "description": "State the strongest objection a skeptic would raise against the obvious take on this topic, then write the angle that answers that objection. Write in the third person and never address the reader as 'you'.",
-      "example": "'Your reframe is just consultant-speak.' Here is the reply."
+      "id": "playful",
+      "name": "Playful",
+      "description": "Make a light, witty, shareable idea that people would enjoy passing on, without making fun of customers.",
+      "example": "A tongue-in-cheek 'Platform 0' room-number campaign."
     },
     {
-      "id": "insider",
-      "name": "Insider",
-      "description": "Name a specific role close to the subject and describe something that person would notice and outsiders miss. Be concrete about what they see. Do not claim to be that person and do not cite data.",
-      "example": "What the assistant who manages the CEO's calendar knows."
+      "id": "identity",
+      "name": "Identity",
+      "description": "Appeal to who the customer is or wants to be: their values, their tribe, their lifestyle.",
+      "example": "For people who choose the train because they enjoy the journey."
     },
     {
-      "id": "evidence-test",
-      "name": "Evidence test",
-      "description": "Ask what kind of evidence or measurement would settle the question. Describe the test. Do not state any numbers or study results.",
-      "example": "What measurement would prove a meeting was worth its cost?"
+      "id": "trend-season",
+      "name": "Trend or season",
+      "description": "Connect the offer to a real, well-known trend, season or recurring event. Never invent news, dates or statistics.",
+      "example": "The slow-travel and low-carbon rail wave."
     },
     {
-      "id": "absurd",
-      "name": "Absurd",
-      "description": "Exaggerate the topic for humor while still making a real point.",
-      "example": "The meeting minutes written as a gothic novel."
+      "id": "positive-contrarian",
+      "name": "Positive contrarian",
+      "description": "Challenge a common cliche or assumption in this category and position the offer against it in a constructive way, never insulting anyone.",
+      "example": "'Central' does not have to mean noisy: the anti-cliche station hotel."
     }
   ]
 }

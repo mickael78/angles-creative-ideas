@@ -1,8 +1,20 @@
 # Angles — Specification (v1)
 
-A public web tool that returns distinct, non-obvious creative angles on a topic, using a free AI model. Built as a portfolio piece.
+A public web tool: the visitor describes something they want to promote and gets 18 distinct marketing angles, each with a headline, a target audience, a format idea and the objection it answers with proof. It uses free AI models. Built as a portfolio piece.
 
-Status: design agreed (step 1). Prompt tested on real free models and polished (step 2). GitHub repo created, pushed and protected (step 3). Host chosen: Cloudflare. Built so far: page, real AI with fallback chain, visitor limits, global cap, owner mode (steps 4a to 4d). Next: final hardening (4e), publish on Cloudflare (5), README and examples (6).
+Status: live at https://angles.mihai-pintilie.workers.dev (Cloudflare Workers, deployed from this repository). Redesigned on 2026-12-08 from essay-style "creative angles" to marketing angles (see below). Remaining: README, curated examples, final polish.
+
+## Why this tool exists (owner's statement, 2026-12-08)
+
+Many business owners think their business is boring, and often with good reason: only a few stand out. Those who do not work with a marketing agency do not get the benefit of creative minds. After using Angles they should feel that a spark appeared in their head: the creative ideas they silently felt or wanted all along but never put into words.
+
+What this means for every design decision:
+- The test of a result is not "is it correct" but "does an ordinary business owner think: I could do that, I always felt that".
+- Angles must find what is interesting, human, surprising or valuable in an ordinary business, and make it concrete enough to act on.
+- Anything that criticizes or lectures the owner's business is wrong for this tool.
+- The tool must not invent facts about the business (see the placeholder rule in the prompt), because a spark built on a made-up fact is unusable.
+
+Direction change (2026-12-08): the first version produced essay-style commentary on a topic (the original `mp-creative-angles` skill's idea of "angles"). The owner clarified that angles means **marketing angles for something the visitor wants to promote**. The tool was redesigned as marketing-only: 18 marketing angle types and a card with headline, idea, audience, format, and objection plus proof.
 
 ## Identity
 
@@ -18,17 +30,17 @@ Status: design agreed (step 1). Prompt tested on real free models and polished (
 ### Form
 | Field | Type | Notes |
 |---|---|---|
-| Topic | Typed text, required, short | The only free-text field. Treated as untrusted input. |
-| What it's for | Dropdown, optional | 7 options, default "Not sure / just exploring" |
-| Audience | Dropdown, optional | 7 options, default "No one in particular / myself" |
-| Voice | Dropdown, optional | 4 options, default "Punchy" |
+| What do you want to promote? | Typed text, required, up to 200 characters | The only free-text field. Treated as untrusted input. Room for a short description ("3-star hotel next to the station"). |
+| What's the goal? | Dropdown, optional | 7 options, default "Not sure, show me ideas" (internal key `purpose`) |
+| Who do you want to reach? | Dropdown, optional | 7 options, default "Let the angles decide" |
+| Brand voice | Dropdown, optional | 5 options (Punchy, Warm, Professional, Playful, Dry), default Punchy |
 
 Dropdown values live in `prompts/options.json`. The visitor sends only an id; the server uses fixed prompt text.
-There is no Constraints field in v1 (security: fewer free-text inputs).
+There is no free-text constraints field (security: fewer free-text inputs).
 
 ### Result
-- One angle for each of the 18 lenses, every time (no invented 19th lens).
-- Each angle has: name, lens, premise, take, hook, risk.
+- One angle for each of the 18 marketing angle types, every time.
+- Each card has: name, angle type, headline (ready to use), the idea, who it's for and why they care, a low-cost format the owner could start this week, and the objection it answers plus proof (including facts the business must confirm).
 - Buttons: copy one angle, copy all, download as Markdown.
 - Remaining-tries counter.
 - Friendly "daily limit reached, try tomorrow" message instead of a crash.
@@ -37,20 +49,21 @@ There is no Constraints field in v1 (security: fewer free-text inputs).
 ### Not in v1
 Regenerate, "lenses used" footer, Wild mode, web research step, extra constraints field, chat-style clarifying questions.
 
-## The 18 lenses
+## The 18 marketing angle types
 
-Defined in `prompts/lenses.json`: Contrarian, Wrong question, First principles, Historical parallel, Incentives, Who loses, Metaphor, Scene, Mundane-practical, Scale-shift, Audience flip, Feedback loop, Constraint, Craft, Hostile reader, Insider, Evidence test, Absurd.
+Defined in `prompts/lenses.json` (the file and code still call them "lenses"): Benefit-led, Pain point, Objection flip, Audience niche, Moment, Emotion, Social proof, Proof test, Local pride, Story, Offer or bundle, Honest urgency, Contrast, Surprise use, Playful, Identity, Trend or season, Positive contrarian. The `example` field in the file (about a hotel next to a train station) is for humans and is not sent to the model.
 
-Deliberate adaptations for a model with no life experience and no web access:
-- "Scene" replaces "Personal story": an imagined example, never claimed as real.
-- "Evidence test" replaces "Data-driven": describes what evidence would settle the question, never states numbers (free models invent statistics).
+The first version used 18 essay-style lenses (Contrarian, Historical parallel, Who loses, Hostile reader, Evidence test and so on). They produced commentary about a topic instead of ways to promote it, and sometimes criticized the owner's own business, so they were replaced.
 
 ## Prompt design
 
-- `prompts/system-prompt.md`: task, lens list, context, output contract, writing rules, injection defense, vague-topic handling.
+- `prompts/system-prompt.md`: task, a "what makes a good angle" section (the owner's purpose), the angle types, context, output contract, writing rules, injection defense, vague-topic handling.
 - `prompts/user-prompt.md`: carries the topic inside `<topic>` tags.
 - The model returns one JSON object (`status`, `message`, `angles`) so the page can render cards and copy buttons reliably.
-- Writing rules: no preamble, disagreeable/falsifiable angles, concrete nouns, banned filler phrases, never invent statistics/quotes/names/sources, no claimed personal experience, avoid obvious takes, angles must differ from each other.
+- **No invented facts about the business.** Found in testing: the model invented history ("100 years", "three generations"), features ("soundproofed rooms"), speeds ("in 60 seconds") and customer behavior. The rule now requires square-bracket placeholders for facts only the owner knows ("Baking since [year]") and a "confirm first" note in the proof line.
+- **Spark rule.** Prefer specific, visual, low-cost ideas the owner could start this week (a chalkboard, a guest book, a phone video) over generic benefits; if a headline could sit on any competitor's website, rewrite it; never lecture the owner.
+- Other rules: no preamble, never criticize the thing promoted, no false claims or attacks on named competitors, banned filler phrases, angles must differ in audience, promise or format.
+- Test method: `scripts/test-prompt.mjs` with five agreed topics (hotel close to the train station, family-run bakery, free budgeting app for students, invoicing software for freelancers, community yoga studio), compared round by round. Results are in `test-output/` (not published).
 
 ## Vague or junk topics
 

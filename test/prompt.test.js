@@ -12,16 +12,16 @@ test('buildPrompts fills every placeholder and lists all 18 lenses in order', ()
 });
 
 test('buildPrompts uses the fixed wording behind the dropdown ids', () => {
-  const { system } = buildPrompts({ ...input, voice: 'academic', audience: 'skeptics', purpose: 'strategy' }, lenses, options, templates);
-  assert.ok(system.includes('Write in an academic voice'));
-  assert.ok(system.includes('experts and skeptics'));
-  assert.ok(system.includes('strategy or a decision'));
+  const { system } = buildPrompts({ ...input, voice: 'professional', audience: 'business', purpose: 'customers' }, lenses, options, templates);
+  assert.ok(system.includes('in a professional voice'));
+  assert.ok(system.includes('business customers who buy for their company'));
+  assert.ok(system.includes('win more customers, sales or bookings'));
 });
 
 test('buildPrompts puts the topic only in the user message, inside the topic tags', () => {
   const { system, user } = buildPrompts(input, lenses, options, templates);
-  assert.ok(user.includes('<topic>work meetings</topic>'));
-  assert.ok(!system.includes('work meetings'));
+  assert.ok(user.includes(`<topic>${input.topic}</topic>`));
+  assert.ok(!system.includes(input.topic));
 });
 
 test('a hostile topic cannot expand placeholders or close the topic tag', () => {
